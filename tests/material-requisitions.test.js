@@ -1,0 +1,75 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createApp } = require('../server');
+
+test('multi-item material requisitions allow only Owner/Admin or explicitly assigned approver to decide', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-mr-'));
+  const app = createApp({ auth: true, dataDir: dir, backupDir: path.join(dir, 'backups') });
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  t.after(() => app.server.close());
+  const base = `http://127.0.0.1:${app.server.address().port}`;
+  async function client() {
+    let cookie = '';
+    return async (url, body, method) => {
+      const r = await fetch(base + url, { method: method || (body ? 'POST' : 'GET'), headers: Object.assign(cookie ? { cookie } : {}, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+      if (r.headers.get('set-cookie')) cookie = r.headers.get('set-cookie').split(';')[0];
+      return { status: r.status, body: await r.json() };
+    };
+  }
+  const owner = await client();
+  assert.equal((await owner('/api/setup', { name:'Owner', username:'owner', password:'password123' })).status, 200);
+  assert.equal((await owner('/api/users', { name:'Engineer', username:'engineer', password:'password123', role:'Site Engineer', buildings:['b1'] })).status, 200);
+  assert.equal((await owner('/api/users', { name:'Engineer Two', username:'engineer2', password:'password123', role:'Site Engineer', buildings:['b1'] })).status, 200);
+  assert.equal((await owner('/api/users', { name:'Viewer', username:'viewer', password:'password123', role:'Viewer', buildings:['b1'] })).status, 200);
+  assert.equal((await owner('/api/users', { name:'Building Owner', username:'bowner', password:'password123', role:'Owner', buildings:['b1'] })).status, 200);
+  await owner('/api/buildings', { name: 'Main Tower', type: 'Mixed', floors: 2, flatsPerFloor: 1, shops: 0 });   // 4.6.0: a fresh install has no building, so the first one is created here and takes id b1
+  const building = await owner('/api/buildings', { name:'Building Two', type:'Residential', floors:3, flatsPerFloor:2, shops:1 }); assert.equal(building.status, 200); assert.equal(building.body.building.id, 'b2');
+  const seedState = { projectData:{ projectDetails:{projectName:'Test'}, stage1Floors:[{key:'FLOOR 3',title:'Floor 3 Civil'}], stage2Floors:[{key:'GROUND FLOOR',title:'Ground Floor Finishing'}], materials:[] } };
+  assert.equal((await owner('/api/data/muscat_erp_state_v1', { value:JSON.stringify(seedState) }, 'PUT')).status, 200);
+  assert.equal((await owner('/api/data/b2__muscat_erp_state_v1', { value:JSON.stringify(seedState) }, 'PUT')).status, 200);
+  const b1Stock = { items:[{id:'cement-b1',code:'CEM001',name:'Cement',unit:'bags',qty:10,min:2,price:2,active:true}], moves:[] };
+  const b2Stock = { items:[{id:'paint-b2',code:'PNT001',name:'Paint',unit:'litres',qty:7,min:1,price:3,active:true}], moves:[] };
+  assert.equal((await owner('/api/data/erp_inventory_pro', {value:JSON.stringify(b1Stock)}, 'PUT')).status, 200);
+  assert.equal((await owner('/api/data/b2__erp_inventory_pro', {value:JSON.stringify(b2Stock)}, 'PUT')).status, 200);
+  const engineer = await client(); assert.equal((await engineer('/api/login', { username:'engineer', password:'password123' })).status, 200);
+  const viewer = await client(); assert.equal((await viewer('/api/login', { username:'viewer', password:'password123' })).status, 200);
+  const engineer2 = await client(); assert.equal((await engineer2('/api/login', { username:'engineer2', password:'password123' })).status, 200);
+  assert.equal((await viewer('/api/material-requisitions', { items:[{name:'Cement',qty:10,unit:'bags'}] })).status, 403);
+  const submitted = await engineer('/api/material-requisitions', { floor:'3-F', items:[{name:'Cement',qty:10,unit:'bags'},{name:'Rebar',qty:250,unit:'kg'}] });
+  assert.equal(submitted.status, 201); assert.equal(submitted.body.request.items.length, 2); assert.equal(submitted.body.request.status, 'Pending'); assert.equal(submitted.body.request.stage, 'stage1Floors');
+  assert.equal((await engineer('/api/material-requisitions', { stage:'stage3', items:[{name:'Sand',qty:1}] })).status, 400);
+  assert.equal((await engineer('/api/material-requisitions', { stage:'stage2Floors', floor:'3-F', items:[{name:'Paint',qty:1}] })).status, 400, 'a floor cannot be silently reassigned to another stage');
+  assert.equal((await engineer('/api/material-requisitions?building=b2')).status, 403, 'users cannot read another building requisition ledger');
+  const b2request = await owner('/api/material-requisitions', { building:'b2', floor:'G-F', stage:'stage2Floors', items:[{name:'Finishing paint',qty:5,unit:'litres'}] });
+  assert.equal(b2request.status, 201); assert.equal(b2request.body.request.building, 'b2');
+  assert.equal((await owner('/api/material-requisitions?building=b2')).body.requests[0].id, b2request.body.request.id);
+  assert.equal((await owner('/api/material-requisitions', { building:'b2', id:b2request.body.request.id, status:'Approved' }, 'PATCH')).status, 200);
+  const b2materials = JSON.parse((await owner('/api/data/b2__muscat_erp_state_v1')).body.value).projectData.materials;
+  assert.equal(b2materials.length, 1); assert.equal(b2materials[0].stage, 'stage2Floors'); assert.equal(b2materials[0].floor, 'Ground Floor Finishing');
+  assert.equal(JSON.parse((await owner('/api/data/b2__erp_inventory_pro')).body.value).items[0].qty, 7, 'approval does not increase physical stock in the building stock ledger');
+  assert.equal((await engineer('/api/material-requisitions', { id:submitted.body.request.id, status:'Approved' }, 'PATCH')).status, 403);
+  assert.equal((await owner('/api/material-requisitions', { action:'assign', id:submitted.body.request.id, approverId:'missing' }, 'PATCH')).status, 400);
+  const users = (await owner('/api/users')).body.users;
+  const engineerId = users.find(u=>u.username==='engineer').id, engineer2Id = users.find(u=>u.username==='engineer2').id;
+  assert.equal((await owner('/api/material-requisitions', { action:'assign', id:submitted.body.request.id, approverId:engineerId }, 'PATCH')).status, 200);
+  assert.equal((await owner('/api/material-requisitions', { action:'assign', id:submitted.body.request.id, approverId:engineer2Id }, 'PATCH')).status, 200, 'Owner can reassign a pending request');
+  assert.equal((await engineer('/api/material-requisitions', { id:submitted.body.request.id, status:'Approved' }, 'PATCH')).status, 403, 'the previous assignee loses approval authority immediately');
+  assert.equal((await engineer2('/api/material-requisitions', { id:submitted.body.request.id, status:'Approved' }, 'PATCH')).status, 200, 'only the new assigned approver can decide');
+  const buildingOwner = await client(); assert.equal((await buildingOwner('/api/login', { username:'bowner', password:'password123' })).status, 200);
+  assert.equal((await buildingOwner('/api/material-requisitions', { id:submitted.body.request.id, status:'Rejected', building:'b1' }, 'PATCH')).status, 403, 'an unassigned building-scoped Owner cannot decide');
+  const inbox = await owner('/api/material-requisitions'); assert.equal(inbox.status, 200); assert.equal(inbox.body.requests[0].id, submitted.body.request.id);
+  const approved = await engineer2('/api/material-requisitions', { id:submitted.body.request.id, status:'Approved' }, 'PATCH');
+  assert.equal(approved.status, 409, 'a second decision is rejected after the assigned approver decides'); assert.equal(approved.body.error, 'This requisition has already been decided');
+  const projected = JSON.parse((await owner('/api/data/muscat_erp_state_v1')).body.value).projectData.materials;
+  assert.equal(projected.length, 2); assert.ok(projected.every(x => x.stage === 'stage1Floors')); assert.equal(projected[0].requestId, submitted.body.request.id + ':0'); assert.equal(projected[0].floor, 'Floor 3 Civil'); assert.equal(projected[0].floorCode, '3-F');
+  assert.equal((await owner('/api/material-requisitions', { id:submitted.body.request.id, status:'Rejected' }, 'PATCH')).status, 409);
+  const backup = await owner('/api/backups', {}, 'POST'); assert.equal(backup.status, 200);
+  const restored = await owner('/api/restore/' + encodeURIComponent(backup.body.name), {}, 'POST'); assert.equal(restored.status, 200);
+  const afterRestore = await owner('/api/material-requisitions');
+  assert.equal(afterRestore.body.requests.find(x => x.id === submitted.body.request.id).status, 'Approved', 'backup/restore retains requisition decisions');
+  const invalid = await engineer('/api/material-requisitions', { items:[{name:'',qty:-2}] }); assert.equal(invalid.status, 400);
+});

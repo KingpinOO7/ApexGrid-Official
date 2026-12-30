@@ -1,0 +1,6 @@
+JavaScript syntax verification — v4.5.18
+
+Command: node --check on every *.js file in the source tree
+Files checked: 75
+Failures: 0
+Result: PASS

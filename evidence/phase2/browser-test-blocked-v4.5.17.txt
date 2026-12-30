@@ -1,0 +1,6 @@
+Browser automation attempt — v4.5.17
+Command: NODE_PATH=/tmp/apexgrid-node-modules CHROME=/usr/bin/chromium npm run test:browser
+
+Result: blocked by environment browser policy before application navigation.
+Exact error: page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:<ephemeral-port>/. The same Chromium binary also blocked data: and file: URLs.
+No UI pass, screenshot, or device test is claimed.

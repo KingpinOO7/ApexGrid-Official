@@ -1,0 +1,28 @@
+/* B: off-white + gold theme, one text colour, raised lit panels */
+html:root{--ink:#2b2416;--bg-canvas:#efe9dc;--bg-radial-1:rgba(255,255,255,.85);--bg-radial-2:rgba(201,162,75,.18);--bg-grid-line:transparent;
+--surface-card:#faf7ef;--surface-card-strong:#fdfbf5;--surface-subtle:#f3eee1;--surface-hover:#f1e7cf;--surface-active:#eeddb0;--border-hairline:#e2d5b5;--border-glow:#b8923e;
+--accent-primary:#b8923e;--accent-cyan:#d3b05c;--accent-teal:#a98432;--accent-blue:#96742b;--status-prog:#b8923e;--track-bg:#e8dfc8;--chart-grid:#e6ddc6;--chart-tick:#2b2416;
+--topbar-bg:#f8f4ea;--viewport-bg:#ece5d5;--lit:linear-gradient(155deg,#fffdf8 0%,#f9f5ea 45%,#f0e9d8 100%);
+--depth:inset 0 1px 0 #fff,inset 0 -2px 0 #dccca4,0 2px 3px rgba(90,70,25,.14),0 14px 26px -10px rgba(90,70,25,.38)}
+html.dark:root{--ink:#f3ead6;--bg-canvas:#0b0a08;--bg-radial-1:rgba(212,170,70,.16);--bg-radial-2:rgba(212,170,70,.08);
+--surface-card:#17140f;--surface-card-strong:#1d1912;--surface-subtle:#221d14;--surface-hover:#332a17;--surface-active:#4a3b17;--border-hairline:#4a3d1f;--border-glow:#e2bc58;
+--accent-primary:#d9b04a;--accent-cyan:#efcd72;--accent-teal:#c99a34;--accent-blue:#a9822c;--status-prog:#d9b04a;--track-bg:#2e2718;--chart-grid:#2e2718;--chart-tick:#f3ead6;
+--topbar-bg:#131109;--viewport-bg:#14110b;--lit:linear-gradient(155deg,#2a2417 0%,#18150f 42%,#0f0d09 100%);
+--depth:inset 0 1px 0 rgba(255,224,150,.28),inset 0 -2px 0 #000,0 0 18px rgba(217,176,74,.14),0 16px 30px -10px #000}
+html:root{--text-primary:var(--ink);--text-secondary:var(--ink);--text-muted:var(--ink)}
+html body *:not(option){color:var(--ink)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor}
+html body svg text{fill:var(--ink)!important}
+html body .glass-card{background:var(--lit)!important;border:1px solid var(--border-hairline)!important;box-shadow:var(--depth)!important;border-radius:16px}
+html body button,html body .btn{background-image:var(--lit)!important;border:1px solid var(--border-hairline)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 6px -2px rgba(60,45,10,.4)!important}
+html body button.active,html body button.on,html body .nav-tab.active{background-image:none!important;background-color:var(--surface-active)!important;border-color:var(--border-glow)!important}
+html body .tm-bsel>summary,html body .tm-bsel-list,html body select,html body input:not([type=checkbox]):not([type=radio]),html body textarea{background-color:var(--surface-card-strong)!important}
+html body input[type=checkbox]{accent-color:var(--accent-primary)}
+/* beat enterprise.css accents so charts turn gold */
+html,html body{--accent-primary:#a98432!important;--accent-cyan:#b8923e!important;--accent-blue:#8a6b24!important;--accent-teal:#c9a75a!important;--ent-blue:#b8923e!important;--ent-orange:#8a6b24!important;--c-blue:#a98432!important;--c-green:#7d6530!important;--c-yellow:#d8bd73!important;--c-orange:#c59a45!important;--bar-muted:#d3c093!important}
+html.dark,html.dark body{--accent-primary:#d9b04a!important;--accent-cyan:#efcd72!important;--accent-blue:#c99a34!important;--accent-teal:#a9822c!important;--ent-blue:#d9b04a!important;--ent-orange:#c99a34!important;--c-blue:#d9b04a!important;--c-green:#a9822c!important;--c-yellow:#f3dc95!important;--c-orange:#c78f2c!important;--bar-muted:#5c4a22!important}
+.glass-card .glass-card{box-shadow:none!important;border:0!important;background:transparent!important}
+/* B 4.5.7: tick-box lists float over the page and do not push the fields */
+html body .tm-bsel{position:relative!important}
+html body .tm-bsel-list{position:absolute!important;inset-inline:0;top:calc(100% + 6px);z-index:80!important;box-shadow:0 18px 30px -10px rgba(0,0,0,.45)!important}
+html body #tm-users,html body #tm-users .tm-box,html body #tm-users .dm-form{overflow:visible!important}
+html body #tm-users{padding-bottom:240px}

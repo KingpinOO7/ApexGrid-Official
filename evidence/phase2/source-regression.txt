@@ -1,0 +1,18 @@
+ApexGrid v4.5.15 — source regression checks
+Date: 18 Dec 2026
+
+- Original source archive SHA-256 verified:
+  cdaa5f24716cf704042b26f30d5c4564cd1a02a09d436c667b7b40bd15e86f2f
+- Navigation: baseline 12 tabs; working source 14 tabs.
+- First 12 navigation entries preserved in the same order.
+- Command Centre/dashboard section: byte-for-byte identical to baseline public/index.html.
+- Protected files unchanged:
+  public/js/app-core.js
+  public/js/cockpit.js
+  public/js/bim3d.js
+  public/css/fonts.css
+  public/css/cockpit.css
+- JavaScript syntax checks: 74 files passed.
+- npm test: 119 passed, 0 failed.
+- Browser automation: not run successfully. Node Playwright package is missing. Python Playwright with installed Chromium was blocked by environment navigation policy (ERR_BLOCKED_BY_ADMINISTRATOR). No screenshot or device-test pass is claimed.
+- No production data migration, deployment or GitHub push.

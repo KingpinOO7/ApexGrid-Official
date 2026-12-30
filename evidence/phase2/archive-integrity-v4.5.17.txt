@@ -1,0 +1,6 @@
+Source archive: /mnt/data/ApexGrid_v4_5_16_APPROVAL_ASSIGNMENT_UPDATE(1).zip
+48a412c17d2aa7826991f34b8bf2dd2aa4d0ff842910583089ea6b424584e153  /mnt/data/ApexGrid_v4_5_16_APPROVAL_ASSIGNMENT_UPDATE(1).zip
+    testing: package.json             OK
+No errors detected in compressed data of /mnt/data/ApexGrid_v4_5_16_APPROVAL_ASSIGNMENT_UPDATE(1).zip.
+Working copy: extracted separately to /mnt/data/apexgrid_v4516_work
+No original source archive modified.

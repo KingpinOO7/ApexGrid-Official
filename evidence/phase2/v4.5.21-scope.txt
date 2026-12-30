@@ -1,0 +1,13 @@
+ApexGrid v4.5.21 fixes-only scope
+
+- Version/package/documentation alignment: v4.5.21.
+- Inner folder/archive naming: ApexGrid_v4_5_21.
+- Printed company fallback: ZAK Corp.
+- 5D monetary display: OMR with 3 decimals.
+- 2D -> 3D Builder: narrow-screen wrapping CSS.
+- Root favicon: public/favicon.ico, HTTP 200 regression test.
+- Fresh install: empty project and operational records; saved data preserved.
+- Dashboard structure unchanged; all 14 navigation tabs retained; no panel movement/resizing/reordering.
+
+Verification: npm test 130 passed, 0 failed; 76 JavaScript files pass node --check.
+No deployment, migration or GitHub push.

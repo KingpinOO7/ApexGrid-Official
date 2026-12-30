@@ -1,0 +1,8 @@
+Browser verification blocked by environment policy.
+
+- Chromium navigation to http://127.0.0.1:<ephemeral-port>/ returned an organization policy block page.
+- Chromium navigation to http://localhost:<ephemeral-port>/ returned an organization policy block page.
+- Chromium navigation to file:///mnt/data/.../public/index.html returned a file-link policy block page.
+- Playwright is not installed in the environment; a temporary package invocation timed out.
+
+No genuine application screenshots or live browser console/network capture could be produced. Phone rendering, live 404 attribution, RTL and A5 preview remain unverified. See DEVIATIONS.md.

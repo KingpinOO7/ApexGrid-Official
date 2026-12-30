@@ -1,0 +1,29 @@
+Source comparison against user-provided v4.5.16 archive
+
+--- /tmp/apexgrid_v4516_base/public/index.html	2026-12-17 23:30:12.000000000 +0000
++++ public/index.html	2026-12-17 23:47:12.708369008 +0000
+@@ -730,6 +730,7 @@
+           <div class="erp-field"><label>Contract Value (OMR)</label><input id="wf-contract-value" class="search-input" type="number" min="0" step="0.001" /></div>
+           <div class="erp-field"><label>Contract / Payment Notes</label><input id="wf-notes" class="search-input" /></div>
+           <div class="erp-field"><label>Photo / Logo</label><input id="wf-photo" type="file" accept="image/*" class="search-input" /></div>
++          <div class="erp-field"><label>Building / Project</label><select id="wf-building" class="search-input"><option value="">Company-wide / Unassigned</option></select></div>
+           <div class="erp-field"><label>Project / Stage</label><input id="wf-stage" class="search-input" placeholder="Project, Stage 1 / Stage 2" /></div>
+           <div class="toolbar" style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Save Record</button><button class="btn" type="button" id="wf-cancel">Cancel</button></div>
+         </form></div>
+@@ -759,6 +760,7 @@
+             <div class="erp-field"><label>Deposit / Payment Notes</label><input id="as-payment" class="search-input" /></div>
+             <div class="erp-field"><label>Actual Return Date</label><input id="as-actual-return" type="date" class="search-input" /></div>
+           </div>
++          <div class="erp-field"><label>Building / Project</label><select id="as-building" class="search-input"><option value="">Company-wide / Unassigned</option></select></div>
+           <div class="erp-field"><label>Current Project / Location</label><input id="as-location" class="search-input" /></div>
+           <div class="erp-field"><label>Construction Stage</label><select id="as-stage" class="search-input"><option value="">Not assigned</option><option>Stage 1 — Civil</option><option>Stage 2 — Finishing</option></select></div>
+           <div class="erp-field"><label>Assigned Operator / Custodian</label><input id="as-custodian" class="search-input" /></div>
+
+Protected dashboard files comparison:
+UNCHANGED public/js/cockpit.js
+UNCHANGED public/css/cockpit.css
+UNCHANGED public/css/fonts.css
+UNCHANGED public/js/bim3d.js
+
+Navigation tab count: 14
+Navigation tab IDs: dashboard, floors, stages, timeline, accounts, site, datasheet, manager, tasks, buildings, users, setup, workforce, assets

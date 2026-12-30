@@ -1,0 +1,2 @@
+Command: find . -type f -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+Result: 76 JavaScript files passed; 0 syntax errors.

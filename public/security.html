@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two-step sign-in</title>
+<style>body{font-family:sans-serif;background:#0c0b09;color:#f3e6c4;max-width:420px;margin:0 auto;padding:24px}input,button{font-size:16px;padding:10px;margin:6px 0;width:100%;box-sizing:border-box}code{display:block;font-size:18px;word-break:break-all;margin:8px 0}a{color:#f3e6c4}</style></head>
+<body><h2>Two-step sign-in</h2><p id="msg" role="status">Loading…</p>
+<div id="off" hidden><button id="start">Turn on</button></div>
+<div id="setup" hidden><p>In Google or Microsoft Authenticator choose “Enter a setup key” (time based) and type this key:</p><code id="key"></code><input id="code" inputmode="numeric" maxlength="7" placeholder="6-digit code"><button id="enable">Confirm</button></div>
+<div id="on" hidden><input id="pw" type="password" placeholder="Your password" autocomplete="current-password"><button id="disable">Turn off</button></div>
+<p><a href="/">Back to ApexGrid</a></p><script src="/js/security.js"></script></body></html>

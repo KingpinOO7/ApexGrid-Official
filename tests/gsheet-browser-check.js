@@ -1,0 +1,14 @@
+const path=require('path'),os=require('os'),fs=require('fs');const {chromium}=require('playwright');
+const root=path.join(__dirname,'..');const {createApp}=require(path.join(root,'server.js'));let n=0,f=0;const ok=(a,v,d)=>{n++;if(!v)f++;console.log((v?'PASS ':'FAIL ')+a+(v?'':' -> '+d))};
+(async()=>{const t=fs.mkdtempSync(os.tmpdir()+'/s-');const app=createApp({dataDir:t+'/d',backupDir:t+'/b',fetchSheet:async()=>'Trade,Type,On site,Output\nTest Crew,Contractor,7,"<img src=x onerror=window.pwn=1>"\nBad,Contractor,abc,\n'});
+await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${app.server.address().port}/`;const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:768}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.route(/^https?:\/\/(?!127)/,r=>r.abort());
+const boot=async()=>{await p.waitForFunction(()=>window.__erpBooted);await p.waitForTimeout(1200)};await p.goto(base);await boot();
+const open=async()=>{await p.click('.nav-tab[data-tab="manager"]');await p.click('[data-sec="gsheet"]')};await open();
+await p.fill('#gi-link','https://evil.com/x');await p.click('#gi-load');await p.waitForTimeout(500);ok('non-Google link refused',/docs\.google\.com/.test(await p.textContent('#gi-note')),await p.textContent('#gi-note'));
+await p.fill('#gi-link','https://docs.google.com/spreadsheets/d/abcdefghijklmnopqrstuvwxyz012345/edit');await p.selectOption('#gi-target','workforce');await p.click('#gi-load');await p.waitForSelector('#gi-summary');
+ok('preview counts',/1 to add · 0 to update · 1 skipped/.test(await p.textContent('#gi-summary')),await p.textContent('#gi-summary'));
+const before=app.listBackups().length;await p.click('#gi-apply');await p.waitForFunction(()=>/Imported/.test(document.querySelector('#gi-note')?.textContent||''));ok('backup made before import',app.listBackups().length>before,before);
+await p.evaluate(()=>window.ErpStore.flush());await p.reload();await boot();ok('imported data saved after reload',(await p.textContent('#ck-wf-total'))==='75 today',await p.textContent('#ck-wf-total'));
+ok('sheet text cannot run script',!(await p.evaluate(()=>window.pwn)),'ran');
+await p.selectOption('#topbar-role-select','Viewer');await open();await p.fill('#gi-link','https://docs.google.com/spreadsheets/d/abcdefghijklmnopqrstuvwxyz012345/edit');await p.selectOption('#gi-target','workforce');await p.click('#gi-load');await p.waitForSelector('#gi-apply');await p.click('#gi-apply');await p.waitForTimeout(600);ok('Viewer cannot import',(await p.textContent('#ck-wf-total'))==='75 today',await p.textContent('#ck-wf-total'));
+ok('no page errors',!errs.length,errs.join('|'));console.log(`${n-f} of ${n} passed`);await b.close();app.server.close();process.exitCode=f?1:0})().catch(e=>{console.log(e.message);process.exit(1)});

@@ -1,0 +1,10 @@
+/* 4.5.22: the A5 sheet below is the single Material Requisition preview.
+   The old text summary (header, Target Level line, signature row) repeated it, so it is hidden.
+   Elements stay in the page (same ids) so existing scripts keep working. */
+.erp-dup-hide{display:none !important}
+
+/* Phone: the A5 sheet is wider than the screen. Let it scroll sideways instead of cutting the right side off. */
+@media (max-width: 640px) {
+  #erp-a5-preview { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #erp-a5-preview-frame { width: 560px !important; max-width: none !important; }
+}

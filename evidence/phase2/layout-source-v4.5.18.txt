@@ -1,0 +1,8 @@
+Layout source verification — v4.5.18
+
+Compared with v4.5.16 baseline archive.
+Dashboard section exact source-text match: PASS
+Navigation tab count: 14 baseline / 14 current
+Dashboard JS/CSS/fonts/BIM3D SHA-256: identical to baseline
+Frontend HTML/CSS changed in v4.5.18: none
+Frontend JS: one workforce event retry-error handling change; no visual layout/navigation changes

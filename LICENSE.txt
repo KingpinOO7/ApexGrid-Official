@@ -1,0 +1,21 @@
+DRAFT PROPRIETARY LICENCE - TEMPLATE ONLY. HAVE A LAWYER REVIEW BEFORE USE.
+
+Muscat ERP
+Copyright (c) 2026 [YOUR COMPANY NAME]. All rights reserved.
+
+This software is licensed, not sold. [YOUR COMPANY NAME] grants the Customer a
+non-exclusive, non-transferable licence to install and use the software for the
+Customer's internal business operations, for the term and number of sites stated
+in the order form.
+
+The Customer may not copy (except for backup), modify, reverse engineer,
+sublicense, resell or provide the software to third parties, except as the law
+permits despite this restriction.
+
+The software is provided "as is". To the extent the law allows, [YOUR COMPANY NAME]
+disclaims all warranties and is not liable for indirect or consequential loss.
+Liability is capped at the fees paid in the 12 months before the claim.
+
+Third-party components are licensed under their own terms (THIRD_PARTY_NOTICES.md).
+
+Governing law and courts: [TO BE CHOSEN WITH YOUR LAWYER, e.g. Sultanate of Oman].

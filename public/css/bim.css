@@ -1,0 +1,53 @@
+/* bim.css - ApexGrid v4.5.2: Command Center 3D extras, 5D Accounts, Inventory, 2D->3D Builder, Apexgrid. Uses the ERP theme variables. */
+.vp-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.bim-builder-btn{white-space:nowrap;font-weight:700;max-width:100%;min-width:0}
+.bim-inspect{position:absolute;z-index:6;left:50%;top:8px;transform:translateX(-50%);min-width:220px;max-width:min(320px,70%);padding:10px 12px;border-radius:12px;font-size:.74rem;line-height:1.5;
+  background:var(--surface-card,rgba(11,20,38,.92));color:var(--text-primary,#e2e8f0);border:1px solid var(--accent-cyan,#22d3ee);box-shadow:0 8px 28px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+.bim-inspect .bim-x{position:absolute;right:6px;top:4px;border:0;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer}
+.bim-i-h{font-weight:700;margin:0 18px 4px 0}
+.bim-i-r{display:flex;justify-content:space-between;gap:12px}.bim-i-r span{color:var(--text-muted,#94a3b8)}
+.bim-daynight{position:absolute;z-index:4;left:10px;bottom:46px;padding:2px 9px;border-radius:999px;font-size:.66rem;background:var(--surface-card,rgba(11,20,38,.8));color:var(--text-primary,#e2e8f0);border:1px solid var(--border-hairline,rgba(148,163,184,.3));pointer-events:none}
+.bim-rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.bim-rates label{font-size:.7rem;color:var(--text-muted)}.bim-rates input{width:100%}
+.bim-inspect-card{padding:10px 12px;border-radius:10px;border:1px dashed var(--border-hairline,rgba(148,163,184,.4));font-size:.8rem;margin:6px 0 10px}
+.bim-bar{height:7px;border-radius:5px;background:var(--bar-muted,rgba(148,163,184,.25));overflow:hidden;min-width:70px}.bim-bar>i{display:block;height:100%;background:var(--accent-cyan,#22d3ee)}
+.bim-low{color:var(--status-danger,#ef4444);font-weight:700}.bim-ok{color:var(--status-done,#22c55e)}.bim-warn{color:var(--status-warn,#f59e0b);font-weight:700}
+.bim-modal{position:fixed;inset:0;z-index:100000;background:rgba(2,6,15,.62);display:none;align-items:center;justify-content:center;padding:16px}.bim-modal.open{display:flex}
+.bim-dialog{width:min(980px,100%);max-height:92vh;overflow:auto;padding:18px;border-radius:16px;background:var(--surface-card,#0b1426);color:var(--text-primary,#e2e8f0);border:1px solid var(--border-hairline,rgba(148,163,184,.3));box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.bim-dialog h2{margin:0 0 4px;font-size:1.1rem}.bim-dialog .bim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.bim-dialog label{display:block;font-size:.72rem;color:var(--text-muted);margin-bottom:3px}.bim-dialog input,.bim-dialog select{width:100%}
+.bim-prev{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.bim-prev canvas{border:1px solid var(--border-hairline);border-radius:8px;background:#fff;max-width:100%}
+.bim-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+/* Apexgrid assistant */
+#apx-fab{position:fixed;right:16px;bottom:16px;z-index:99990;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;color:#04101f;background:linear-gradient(135deg,#22d3ee,#38bdf8);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#apx-panel{position:fixed;right:16px;bottom:64px;z-index:99991;width:min(390px,calc(100vw - 24px));max-height:min(70vh,560px);display:none;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--surface-card,#0b1426);color:var(--text-primary,#e2e8f0);border:1px solid var(--accent-cyan,#22d3ee);box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#apx-panel.open{display:flex}
+.apx-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:700;border-bottom:1px solid var(--border-hairline,rgba(148,163,184,.3))}
+.apx-log{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:.82rem;min-height:160px}
+.apx-m{padding:7px 10px;border-radius:10px;max-width:92%;white-space:pre-wrap;line-height:1.45}.apx-u{align-self:flex-end;background:rgba(34,211,238,.18)}.apx-a{align-self:flex-start;background:rgba(148,163,184,.14)}
+.apx-in{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border-hairline,rgba(148,163,184,.3))}.apx-in input{flex:1;min-width:0}
+.apx-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.apx-chips button{font-size:.7rem;padding:3px 8px;border-radius:999px;border:1px solid var(--border-hairline);background:transparent;color:inherit;cursor:pointer}
+.apx-mic.rec{background:#ef4444;color:#fff}
+@media (max-width:640px){.bim-inspect{left:8px;transform:none;max-width:calc(100% - 16px)}}
+
+/* v4.5.4 assistant panel: solid readable panel, messages never overlap */
+#apx-panel { background: #0e1420 !important; color: #e8eef9 !important; border: 1px solid rgba(148, 163, 184, .35) !important; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .75) !important; backdrop-filter: none !important; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+#apx-panel .apx-h { background: #121a2a; color: #fff; align-items: center; }
+#apx-panel .apx-h .btn { min-width: 0; padding: 4px 10px; font-size: .78rem; line-height: 1.2; }
+#apx-panel .apx-log { overflow-y: auto; min-height: 180px; }
+#apx-panel .apx-m { flex: 0 0 auto; font-size: .84rem; }
+#apx-panel .apx-u { background: #0e7490; color: #fff; }
+#apx-panel .apx-a { background: #1b2538; color: #e8eef9; }
+#apx-panel .apx-chips button { color: #cfe3ff; border-color: rgba(148, 163, 184, .45); }
+#apx-panel .apx-in input { background: #0a0f19; color: #fff; border: 1px solid rgba(148, 163, 184, .4); border-radius: 10px; padding: 8px 10px; }
+#apx-panel .apx-in .btn { color: #fff; background: #1b2538; border: 1px solid rgba(148, 163, 184, .4); }
+@media (max-width: 600px) { #apx-panel { right: 8px; left: 8px; width: auto; bottom: 62px; max-height: 72vh; } #apx-fab { right: 10px; bottom: 10px; } }
+
+/* Keep the 2D → 3D action fully visible on narrow phone viewports. */
+@media (max-width: 600px) {
+  .viewport-header { align-items: flex-start; flex-wrap: wrap; }
+  .viewport-header > div:first-child { min-width: 0; flex: 1 1 100%; }
+  .vp-head-right { min-width: 0; width: 100%; justify-content: flex-start; gap: 6px; }
+  .bim-builder-btn { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; padding: 7px 9px; }
+  .vp-head-right .viewport-meta { min-width: 0; overflow-wrap: anywhere; }
+}

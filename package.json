@@ -1,0 +1,16 @@
+{
+  "name": "muscat-erp",
+  "version": "4.11.0",
+  "private": true,
+  "description": "Muscat construction ERP - local server and data store",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/server.test.js tests/get-libs.test.js tests/gsheet.test.js tests/team.test.js tests/team-edit.test.js tests/backup-schedule.test.js tests/apexgrid.test.js tests/bim-builder.test.js tests/accounts-pro.test.js tests/inventory-pro.test.js tests/field.test.js tests/db.test.js tests/forgot-password.test.js tests/twostep.test.js tests/workforce-assets.test.js tests/material-requisitions.test.js tests/inventory-units.test.js tests/inventory-ledger.test.js tests/release-fixes.test.js tests/release-4522.test.js tests/smart-excel.test.js tests/release-460.test.js tests/release-470.test.js tests/chart-lib.test.js tests/release-480.test.js tests/save-merge.test.js tests/work-status.test.js tests/import-preview.test.js",
+    "get-libs": "node tools/get-libs.js",
+    "test:browser": "node tests/browser-check.js && node tests/layout-check.js && node tests/data-manager-check.js && node tests/gsheet-browser-check.js && node tests/team-browser-check.js"
+  }
+}

@@ -1,0 +1,26 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path');
+const { createApp } = require('../server');
+test('old data moves into the database, survives restart, backup and restore', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'db-')), opts = { dataDir: dir, backupDir: path.join(dir, 'b') };
+  const old = JSON.stringify({ key: 'erp_company', version: 7, updatedAt: '2026-12-01T00:00:00Z', value: 'old' });
+  fs.writeFileSync(path.join(dir, 'erp_company.json'), old);
+  let base, app;
+  const start = async () => { app = createApp(opts); await new Promise(r => app.server.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + app.server.address().port; };
+  const stop = () => new Promise(r => { app.server.closeAllConnections(); app.server.close(r); });
+  const call = async (url, method, body) => { const r = await fetch(base + url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }); return { status: r.status, json: await r.json() }; };
+  await start();
+  assert.ok(fs.existsSync(path.join(dir, 'apexgrid.db')));
+  assert.equal((await call('/api/data/erp_company', 'GET')).json.version, 7);
+  const made = await call('/api/backups', 'POST', {});
+  assert.equal(made.status, 200);
+  assert.equal((await call('/api/data/erp_company', 'PUT', { value: 'new', baseVersion: 7 })).status, 200);
+  assert.equal((await call('/api/data/erp_company', 'PUT', { value: 'late', baseVersion: 7 })).status, 409);
+  await stop(); await start();
+  assert.equal((await call('/api/data/erp_company', 'GET')).json.value, 'new');
+  const name = fs.readdirSync(opts.backupDir).find(n => n.startsWith('manual-'));
+  assert.equal((await call('/api/restore/' + name, 'POST', {})).status, 200);
+  assert.equal((await call('/api/data/erp_company', 'GET')).json.value, 'old');
+  assert.equal(fs.readFileSync(path.join(dir, 'erp_company.json'), 'utf8'), old);
+  await stop();
+});

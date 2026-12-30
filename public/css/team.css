@@ -1,0 +1,21 @@
+#tm-top { display: contents; }
+#tm-building { max-width: 190px; }
+#tm-me { display: flex; flex-direction: column; line-height: 1.1; padding-block: 3px; max-width: 150px; overflow: hidden; white-space: nowrap; }
+#tm-me small { font-size: .6rem; color: var(--text-muted); }
+body > .nav-tabs { gap: 4px; }
+.nav-tab[data-tab=tasks] { position: relative; }
+.nav-tab[data-badge]:not([data-badge=""])::after { content: attr(data-badge); position: absolute; top: -2px; right: -2px; min-width: 15px; height: 15px; border-radius: 8px; background: #dc2626; color: #fff; font: 700 9px/15px system-ui; text-align: center; }
+.tm-box { margin: 8px 0 14px; align-items: end; }
+.tm-box textarea, #tm-account input { background: var(--surface-card-strong); color: var(--text-primary); border: 1px solid var(--border-hairline); border-radius: 8px; padding: 6px 8px; font: inherit; }
+#tm-tasks input, #tm-tasks select, #tm-buildings input, #tm-buildings select, #tm-users input, #tm-users select { background: var(--surface-card-strong); color: var(--text-primary); border: 1px solid var(--border-hairline); border-radius: 8px; padding: 5px 7px; font: inherit; font-size: .76rem; }
+.tm-late { color: #dc2626; font-weight: 700; }
+#tm-account { position: fixed; inset: 0; z-index: 99000; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
+#tm-account[hidden] { display: none; }
+#tm-account form { display: grid; gap: 10px; padding: 20px; width: min(320px, 100%); background: var(--surface-card-strong); }
+#tm-account label { display: grid; gap: 3px; font-size: .75rem; }
+.tm-3dnote { position: absolute; left: 50%; transform: translateX(-50%); top: 6px; z-index: 5; font-size: .62rem; padding: 3px 9px; border-radius: 8px; background: #b45309; color: #fff; white-space: nowrap; }
+#tm-updated { position: fixed; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 99001; }
+@media (max-width: 760px) {
+  body > .nav-tabs { flex-wrap: wrap; overflow: visible; height: auto; }
+  header div:has(> #erp-rtl-btn) { flex-wrap: wrap; max-width: 100%; }
+}

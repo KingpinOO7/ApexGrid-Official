@@ -1,0 +1,779 @@
+
+> muscat-erp@4.5.18 test
+> node --test tests/server.test.js tests/get-libs.test.js tests/gsheet.test.js tests/team.test.js tests/team-edit.test.js tests/backup-schedule.test.js tests/apexgrid.test.js tests/bim-builder.test.js tests/accounts-pro.test.js tests/inventory-pro.test.js tests/field.test.js tests/db.test.js tests/forgot-password.test.js tests/twostep.test.js tests/workforce-assets.test.js tests/material-requisitions.test.js tests/inventory-units.test.js tests/inventory-ledger.test.js
+
+TAP version 13
+# Subtest: receipt posts Dr bank Cr income
+ok 1 - receipt posts Dr bank Cr income
+  ---
+  duration_ms: 9.411161
+  type: 'test'
+  ...
+# Subtest: trial balance stays balanced with vouchers, receipts and journals
+ok 2 - trial balance stays balanced with vouchers, receipts and journals
+  ---
+  duration_ms: 8.969354
+  type: 'test'
+  ...
+# Subtest: unbalanced journal rejected
+ok 3 - unbalanced journal rejected
+  ---
+  duration_ms: 4.839718
+  type: 'test'
+  ...
+# Subtest: duplicate receipt and bad amount rejected
+ok 4 - duplicate receipt and bad amount rejected
+  ---
+  duration_ms: 0.21187
+  type: 'test'
+  ...
+# Subtest: add account and use it
+ok 5 - add account and use it
+  ---
+  duration_ms: 1.280616
+  type: 'test'
+  ...
+# Subtest: P&L and balance sheet balance
+ok 6 - P&L and balance sheet balance
+  ---
+  duration_ms: 0.588508
+  type: 'test'
+  ...
+# Subtest: bank reconciliation reaches zero difference
+ok 7 - bank reconciliation reaches zero difference
+  ---
+  duration_ms: 0.523099
+  type: 'test'
+  ...
+# Subtest: parse: set floor 3 to 60%
+ok 8 - parse: set floor 3 to 60%
+  ---
+  duration_ms: 2.389726
+  type: 'test'
+  ...
+# Subtest: parse: update floor three to sixty percent
+ok 9 - parse: update floor three to sixty percent
+  ---
+  duration_ms: 0.586035
+  type: 'test'
+  ...
+# Subtest: parse: set GF stage 2 to 80
+ok 10 - parse: set GF stage 2 to 80
+  ---
+  duration_ms: 0.140031
+  type: 'test'
+  ...
+# Subtest: parse: make penthouse 0%
+ok 11 - parse: make penthouse 0%
+  ---
+  duration_ms: 1.133206
+  type: 'test'
+  ...
+# Subtest: parse: ضع الطابق ٣ على ٦٠%
+ok 12 - parse: ضع الطابق ٣ على ٦٠%
+  ---
+  duration_ms: 0.68127
+  type: 'test'
+  ...
+# Subtest: parse: حدث الدور الارضي المرحلة الثانية الى 80
+ok 13 - parse: حدث الدور الارضي المرحلة الثانية الى 80
+  ---
+  duration_ms: 0.119368
+  type: 'test'
+  ...
+# Subtest: parse: status of floor 2
+ok 14 - parse: status of floor 2
+  ---
+  duration_ms: 0.625066
+  type: 'test'
+  ...
+# Subtest: parse: حالة الطابق 2
+ok 15 - parse: حالة الطابق 2
+  ---
+  duration_ms: 0.373035
+  type: 'test'
+  ...
+# Subtest: parse: budget status
+ok 16 - parse: budget status
+  ---
+  duration_ms: 0.48716
+  type: 'test'
+  ...
+# Subtest: parse: حالة الميزانية
+ok 17 - parse: حالة الميزانية
+  ---
+  duration_ms: 0.432931
+  type: 'test'
+  ...
+# Subtest: parse: stock
+ok 18 - parse: stock
+  ---
+  duration_ms: 0.310053
+  type: 'test'
+  ...
+# Subtest: parse: low stock
+ok 19 - parse: low stock
+  ---
+  duration_ms: 0.124682
+  type: 'test'
+  ...
+# Subtest: parse: المواد الناقصة
+ok 20 - parse: المواد الناقصة
+  ---
+  duration_ms: 0.597272
+  type: 'test'
+  ...
+# Subtest: parse: المخزون
+ok 21 - parse: المخزون
+  ---
+  duration_ms: 0.126328
+  type: 'test'
+  ...
+# Subtest: parse: order cement
+ok 22 - parse: order cement
+  ---
+  duration_ms: 0.183814
+  type: 'test'
+  ...
+# Subtest: parse: اطلب اسمنت
+ok 23 - parse: اطلب اسمنت
+  ---
+  duration_ms: 0.098164
+  type: 'test'
+  ...
+# Subtest: parse: blueprint
+ok 24 - parse: blueprint
+  ---
+  duration_ms: 0.109148
+  type: 'test'
+  ...
+# Subtest: parse: show hologram view
+ok 25 - parse: show hologram view
+  ---
+  duration_ms: 0.058794
+  type: 'test'
+  ...
+# Subtest: parse: live progress
+ok 26 - parse: live progress
+  ---
+  duration_ms: 0.043447
+  type: 'test'
+  ...
+# Subtest: parse: complete
+ok 27 - parse: complete
+  ---
+  duration_ms: 0.046298
+  type: 'test'
+  ...
+# Subtest: parse: مخطط
+ok 28 - parse: مخطط
+  ---
+  duration_ms: 0.044328
+  type: 'test'
+  ...
+# Subtest: parse: عرض هولوجرام
+ok 29 - parse: عرض هولوجرام
+  ---
+  duration_ms: 0.043174
+  type: 'test'
+  ...
+# Subtest: parse: show front view
+ok 30 - parse: show front view
+  ---
+  duration_ms: 0.201316
+  type: 'test'
+  ...
+# Subtest: parse: top view
+ok 31 - parse: top view
+  ---
+  duration_ms: 0.106664
+  type: 'test'
+  ...
+# Subtest: parse: open accounts
+ok 32 - parse: open accounts
+  ---
+  duration_ms: 0.173371
+  type: 'test'
+  ...
+# Subtest: parse: افتح الحسابات
+ok 33 - parse: افتح الحسابات
+  ---
+  duration_ms: 0.142603
+  type: 'test'
+  ...
+# Subtest: parse: open inventory
+ok 34 - parse: open inventory
+  ---
+  duration_ms: 0.134569
+  type: 'test'
+  ...
+# Subtest: parse: help
+ok 35 - parse: help
+  ---
+  duration_ms: 0.042256
+  type: 'test'
+  ...
+# Subtest: parse: مساعدة
+ok 36 - parse: مساعدة
+  ---
+  duration_ms: 0.038479
+  type: 'test'
+  ...
+# Subtest: parse: blah blah
+ok 37 - parse: blah blah
+  ---
+  duration_ms: 0.067686
+  type: 'test'
+  ...
+# Subtest: number words
+ok 38 - number words
+  ---
+  duration_ms: 0.106458
+  type: 'test'
+  ...
+# Subtest: chat: how are you
+ok 39 - chat: how are you
+  ---
+  duration_ms: 1.015871
+  type: 'test'
+  ...
+# Subtest: chat: How are you doing today?
+ok 40 - chat: How are you doing today?
+  ---
+  duration_ms: 1.705747
+  type: 'test'
+  ...
+# Subtest: chat: kaise ho
+ok 41 - chat: kaise ho
+  ---
+  duration_ms: 0.366725
+  type: 'test'
+  ...
+# Subtest: chat: كيف حالك
+ok 42 - chat: كيف حالك
+  ---
+  duration_ms: 0.2872
+  type: 'test'
+  ...
+# Subtest: chat: hello
+ok 43 - chat: hello
+  ---
+  duration_ms: 15.716406
+  type: 'test'
+  ...
+# Subtest: chat: good morning
+ok 44 - chat: good morning
+  ---
+  duration_ms: 0.524353
+  type: 'test'
+  ...
+# Subtest: chat: hi
+ok 45 - chat: hi
+  ---
+  duration_ms: 0.363794
+  type: 'test'
+  ...
+# Subtest: chat: नमस्ते
+ok 46 - chat: नमस्ते
+  ---
+  duration_ms: 0.36922
+  type: 'test'
+  ...
+# Subtest: chat: i'm fine
+ok 47 - chat: i'm fine
+  ---
+  duration_ms: 0.196656
+  type: 'test'
+  ...
+# Subtest: chat: thanks
+ok 48 - chat: thanks
+  ---
+  duration_ms: 0.26777
+  type: 'test'
+  ...
+# Subtest: chat: thank you very much
+ok 49 - chat: thank you very much
+  ---
+  duration_ms: 0.17833
+  type: 'test'
+  ...
+# Subtest: chat: bye
+ok 50 - chat: bye
+  ---
+  duration_ms: 0.197398
+  type: 'test'
+  ...
+# Subtest: chat: who are you
+ok 51 - chat: who are you
+  ---
+  duration_ms: 0.100773
+  type: 'test'
+  ...
+# Subtest: chat: tell me a joke
+ok 52 - chat: tell me a joke
+  ---
+  duration_ms: 0.160058
+  type: 'test'
+  ...
+# Subtest: chat: what time is it
+ok 53 - chat: what time is it
+  ---
+  duration_ms: 0.437853
+  type: 'test'
+  ...
+# Subtest: chat: what is retention
+ok 54 - chat: what is retention
+  ---
+  duration_ms: 0.185697
+  type: 'test'
+  ...
+# Subtest: chat: what is bank reconciliation
+ok 55 - chat: what is bank reconciliation
+  ---
+  duration_ms: 0.139669
+  type: 'test'
+  ...
+# Subtest: chat: how do I add a product
+ok 56 - chat: how do I add a product
+  ---
+  duration_ms: 0.147211
+  type: 'test'
+  ...
+# Subtest: chat: how to update progress
+ok 57 - chat: how to update progress
+  ---
+  duration_ms: 0.100701
+  type: 'test'
+  ...
+# Subtest: typos still reach ERP intents
+ok 58 - typos still reach ERP intents
+  ---
+  duration_ms: 0.308224
+  type: 'test'
+  ...
+# Subtest: unknown words get an honest fallback, not silence
+ok 59 - unknown words get an honest fallback, not silence
+  ---
+  duration_ms: 0.391137
+  type: 'test'
+  ...
+# Subtest: loose ERP sentence gets guidance
+ok 60 - loose ERP sentence gets guidance
+  ---
+  duration_ms: 1.140966
+  type: 'test'
+  ...
+# (node:16066) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: scheduled backups, second folder and activity log
+    # Subtest: a save leads to a backup within 30 seconds, then at most one a minute
+    ok 1 - a save leads to a backup within 30 seconds, then at most one a minute
+      ---
+      duration_ms: 23.447919
+      type: 'test'
+      ...
+    # Subtest: at 00:00 Muscat time a daily backup named with the new date is made
+    ok 2 - at 00:00 Muscat time a daily backup named with the new date is made
+      ---
+      duration_ms: 1.026253
+      type: 'test'
+      ...
+    # Subtest: second folder gets a copy and bad paths are refused
+    ok 3 - second folder gets a copy and bad paths are refused
+      ---
+      duration_ms: 33.889965
+      type: 'test'
+      ...
+    # Subtest: rolling backups are limited to the newest 120
+    ok 4 - rolling backups are limited to the newest 120
+      ---
+      duration_ms: 393.66701
+      type: 'test'
+      ...
+    # Subtest: activity log records sign-ins, saves and changes, and only the Admin can read it
+    ok 5 - activity log records sign-ins, saves and changes, and only the Admin can read it
+      ---
+      duration_ms: 48.25749
+      type: 'test'
+      ...
+    # Subtest: an auto backup can be restored like any other
+    ok 6 - an auto backup can be restored like any other
+      ---
+      duration_ms: 4.241979
+      type: 'test'
+      ...
+    1..6
+ok 61 - scheduled backups, second folder and activity log
+  ---
+  duration_ms: 817.883585
+  type: 'test'
+  ...
+# IoU noise=false: 1.000, walls=8, footprint 21.05 x 14.033 m
+# IoU noise=true: 1.000, walls=8, footprint 21.05 x 14.033 m
+# Subtest: IoU on synthetic plan, noise=false
+ok 62 - IoU on synthetic plan, noise=false
+  ---
+  duration_ms: 10.016675
+  type: 'test'
+  ...
+# Subtest: IoU on synthetic plan, noise=true
+ok 63 - IoU on synthetic plan, noise=true
+  ---
+  duration_ms: 20.198739
+  type: 'test'
+  ...
+# Subtest: light-on-dark plan is inverted
+ok 64 - light-on-dark plan is inverted
+  ---
+  duration_ms: 2.947517
+  type: 'test'
+  ...
+# Subtest: empty plan gives null
+ok 65 - empty plan gives null
+  ---
+  duration_ms: 0.221787
+  type: 'test'
+  ...
+# (node:16080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: old data moves into the database, survives restart, backup and restore
+ok 66 - old data moves into the database, survives restart, backup and restore
+  ---
+  duration_ms: 95.65864
+  type: 'test'
+  ...
+# (node:16087) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: field update needs supervisor approval
+ok 67 - field update needs supervisor approval
+  ---
+  duration_ms: 481.420113
+  type: 'test'
+  ...
+# (node:16094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: forgot password flow + CLI reset
+ok 68 - forgot password flow + CLI reset
+  ---
+  duration_ms: 379.61309
+  type: 'test'
+  ...
+# Subtest: downloads, follows a redirect, writes atomically
+ok 69 - downloads, follows a redirect, writes atomically
+  ---
+  duration_ms: 19.583495
+  type: 'test'
+  ...
+# Subtest: rejects 404, tiny and wrong-looking files and leaves no file behind
+ok 70 - rejects 404, tiny and wrong-looking files and leaves no file behind
+  ---
+  duration_ms: 6.861796
+  type: 'test'
+  ...
+# Subtest: share and published links become CSV links
+ok 71 - share and published links become CSV links
+  ---
+  duration_ms: 1.456484
+  type: 'test'
+  ...
+# Subtest: non-Google addresses are refused
+ok 72 - non-Google addresses are refused
+  ---
+  duration_ms: 0.423038
+  type: 'test'
+  ...
+# Subtest: CSV with quotes, commas and line breaks
+ok 73 - CSV with quotes, commas and line breaks
+  ---
+  duration_ms: 0.829037
+  type: 'test'
+  ...
+# Subtest: flat rows: heading found, merged, bad rows skipped
+ok 74 - flat rows: heading found, merged, bad rows skipped
+  ---
+  duration_ms: 2.96433
+  type: 'test'
+  ...
+# Subtest: stage tasks update the matching floor only
+ok 75 - stage tasks update the matching floor only
+  ---
+  duration_ms: 0.522099
+  type: 'test'
+  ...
+# Subtest: one column per work item is understood
+ok 76 - one column per work item is understood
+  ---
+  duration_ms: 0.538739
+  type: 'test'
+  ...
+# (node:16122) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: stock movements persist once and receipts update only approved requisition balances
+ok 77 - stock movements persist once and receipts update only approved requisition balances
+  ---
+  duration_ms: 352.2173
+  type: 'test'
+  ...
+# Subtest: add many products with quantity
+ok 78 - add many products with quantity
+  ---
+  duration_ms: 16.997918
+  type: 'test'
+  ...
+# Subtest: receive and issue change quantity; cannot issue more than stock
+ok 79 - receive and issue change quantity; cannot issue more than stock
+  ---
+  duration_ms: 4.266609
+  type: 'test'
+  ...
+# Subtest: status and totals
+ok 80 - status and totals
+  ---
+  duration_ms: 0.438626
+  type: 'test'
+  ...
+# Subtest: duplicates and bad numbers rejected
+ok 81 - duplicates and bad numbers rejected
+  ---
+  duration_ms: 1.403423
+  type: 'test'
+  ...
+# Subtest: archiving retains movement history and does not reuse the product code
+ok 82 - archiving retains movement history and does not reuse the product code
+  ---
+  duration_ms: 0.806209
+  type: 'test'
+  ...
+# Subtest: legacy opening quantities and snapshot differences are reconciled without duplicate movements
+ok 83 - legacy opening quantities and snapshot differences are reconciled without duplicate movements
+  ---
+  duration_ms: 0.963949
+  type: 'test'
+  ...
+# Subtest: remote stock movement persists its idempotency key across a reload and refresh failure
+ok 84 - remote stock movement persists its idempotency key across a reload and refresh failure
+  ---
+  duration_ms: 3.855869
+  type: 'test'
+  ...
+# Subtest: rebar kg converts to tonnes and tonne remains tonnes
+ok 85 - rebar kg converts to tonnes and tonne remains tonnes
+  ---
+  duration_ms: 1.000033
+  type: 'test'
+  ...
+# Subtest: cement kg converts to 50kg bags and bags remain bags
+ok 86 - cement kg converts to 50kg bags and bags remain bags
+  ---
+  duration_ms: 0.251811
+  type: 'test'
+  ...
+# Subtest: volume, area, length and count units are accepted only for compatible BOQ groups
+ok 87 - volume, area, length and count units are accepted only for compatible BOQ groups
+  ---
+  duration_ms: 0.174973
+  type: 'test'
+  ...
+# Subtest: paint litres and millilitres convert to litres
+ok 88 - paint litres and millilitres convert to litres
+  ---
+  duration_ms: 0.099502
+  type: 'test'
+  ...
+# Subtest: BOQ category inference assigns overlapping material names to one most-specific category
+ok 89 - BOQ category inference assigns overlapping material names to one most-specific category
+  ---
+  duration_ms: 1.070772
+  type: 'test'
+  ...
+# (node:16143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: multi-item material requisitions allow only Owner/Admin or explicitly assigned approver to decide
+ok 90 - multi-item material requisitions allow only Owner/Admin or explicitly assigned approver to decide
+  ---
+  duration_ms: 659.418547
+  type: 'test'
+  ...
+# (node:16150) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: health and empty store
+ok 91 - health and empty store
+  ---
+  duration_ms: 83.438135
+  type: 'test'
+  ...
+# Subtest: save, read back, versions increment
+ok 92 - save, read back, versions increment
+  ---
+  duration_ms: 51.372246
+  type: 'test'
+  ...
+# Subtest: stale baseVersion is rejected with 409 and data is kept
+ok 93 - stale baseVersion is rejected with 409 and data is kept
+  ---
+  duration_ms: 42.981868
+  type: 'test'
+  ...
+# Subtest: bad keys, bad JSON, missing value, delete disabled
+ok 94 - bad keys, bad JSON, missing value, delete disabled
+  ---
+  duration_ms: 24.615062
+  type: 'test'
+  ...
+# Subtest: cross-origin writes are blocked
+ok 95 - cross-origin writes are blocked
+  ---
+  duration_ms: 14.165231
+  type: 'test'
+  ...
+# Subtest: data lives in the database: a stray file cannot change it
+ok 96 - data lives in the database: a stray file cannot change it
+  ---
+  duration_ms: 19.491552
+  type: 'test'
+  ...
+# Subtest: manual backup, restore, and pre-restore safety copy
+ok 97 - manual backup, restore, and pre-restore safety copy
+  ---
+  duration_ms: 24.23376
+  type: 'test'
+  ...
+# Subtest: restore rejects bad names, missing files and invalid backups
+ok 98 - restore rejects bad names, missing files and invalid backups
+  ---
+  duration_ms: 26.085146
+  type: 'test'
+  ...
+# Subtest: daily backup runs once per hour and skips an empty store
+ok 99 - daily backup runs once per hour and skips an empty store
+  ---
+  duration_ms: 18.234051
+  type: 'test'
+  ...
+# Subtest: backups are pruned to the last 30 daily files
+ok 100 - backups are pruned to the last 30 daily files
+  ---
+  duration_ms: 12.464123
+  type: 'test'
+  ...
+# Subtest: static files served; path traversal blocked
+ok 101 - static files served; path traversal blocked
+  ---
+  duration_ms: 18.034644
+  type: 'test'
+  ...
+# Subtest: concurrent saves of different keys all land
+ok 102 - concurrent saves of different keys all land
+  ---
+  duration_ms: 48.951032
+  type: 'test'
+  ...
+# (node:16161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: penthouse, unit names, building edit, user tabs and features
+    # Subtest: add with penthouse and custom names
+    ok 1 - add with penthouse and custom names
+      ---
+      duration_ms: 15.576457
+      type: 'test'
+      ...
+    # Subtest: edit keeps progress and renames units
+    ok 2 - edit keeps progress and renames units
+      ---
+      duration_ms: 15.509118
+      type: 'test'
+      ...
+    # Subtest: user tabs and features are saved and checked
+    ok 3 - user tabs and features are saved and checked
+      ---
+      duration_ms: 135.143273
+      type: 'test'
+      ...
+    1..3
+ok 103 - penthouse, unit names, building edit, user tabs and features
+  ---
+  duration_ms: 324.319142
+  type: 'test'
+  ...
+# (node:16168) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: logins, buildings, permissions and tasks
+    # Subtest: nothing is readable before sign-in
+    ok 1 - nothing is readable before sign-in
+      ---
+      duration_ms: 47.340304
+      type: 'test'
+      ...
+    # Subtest: first Owner setup works once only
+    ok 2 - first Owner setup works once only
+      ---
+      duration_ms: 58.146715
+      type: 'test'
+      ...
+    # Subtest: Owner adds buildings with blank separate data
+    ok 3 - Owner adds buildings with blank separate data
+      ---
+      duration_ms: 21.56836
+      type: 'test'
+      ...
+    # Subtest: users see only their buildings; roles limit writing
+    ok 4 - users see only their buildings; roles limit writing
+      ---
+      duration_ms: 177.66421
+      type: 'test'
+      ...
+    # Subtest: tasks can be assigned to several users and followed up
+    ok 5 - tasks can be assigned to several users and followed up
+      ---
+      duration_ms: 21.684426
+      type: 'test'
+      ...
+    # Subtest: backups include buildings and tasks but never passwords
+    ok 6 - backups include buildings and tasks but never passwords
+      ---
+      duration_ms: 8.296668
+      type: 'test'
+      ...
+    # Subtest: last Owner is protected; disabling signs a user out; lockout works
+    ok 7 - last Owner is protected; disabling signs a user out; lockout works
+      ---
+      duration_ms: 301.713922
+      type: 'test'
+      ...
+    1..7
+ok 104 - logins, buildings, permissions and tasks
+  ---
+  duration_ms: 661.127596
+  type: 'test'
+  ...
+# (node:16175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: code matches the RFC 6238 value; used code refused
+ok 105 - code matches the RFC 6238 value; used code refused
+  ---
+  duration_ms: 1.460747
+  type: 'test'
+  ...
+# Subtest: turn on, sign in with code, Admin user keeps access
+ok 106 - turn on, sign in with code, Admin user keeps access
+  ---
+  duration_ms: 304.742352
+  type: 'test'
+  ...
+# (node:16182) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: workforce and asset records receive permanent unique six-character codes
+ok 107 - workforce and asset records receive permanent unique six-character codes
+  ---
+  duration_ms: 434.360301
+  type: 'test'
+  ...
+1..107
+# tests 123
+# suites 0
+# pass 123
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6394.747648

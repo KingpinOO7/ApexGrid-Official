@@ -1,0 +1,9 @@
+ApexGrid v4.5.16 source regression checks
+
+JavaScript syntax: PASS (all .js files via node --check)
+Automated test suite: PASS (119 passed, 0 failed)
+Browser layout suite: BLOCKED (Playwright dependency missing)
+Production/device verification: NOT RUN
+
+Protected layout policy: no Command Centre layout edits were made in this increment.
+Existing tabs were not removed. The two previously approved tabs remain in the working source.

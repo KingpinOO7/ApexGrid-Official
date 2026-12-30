@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Test run completed without crashing",
+    "ok": false,
+    "detail": "page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:39851/\nCall log:\n  - navigating to \"http://127.0.0.1:39851/\", waiting until \"load\"\n\n    at boot (/mnt/data/apexgrid_v4516_work/tests/browser-check.js:34:50)\n    at /mnt/data/apexgrid_v4516_work/tests/browser-check.js:41:11"
+  }
+]

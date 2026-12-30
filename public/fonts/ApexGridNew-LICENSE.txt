@@ -1,0 +1,3 @@
+ApexGrid New is a modified version (weight instance, 1% slant, renamed) of Bitter.
+Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

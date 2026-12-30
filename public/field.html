@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ApexGrid Field</title><link rel="stylesheet" href="css/fonts.css"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#F3EDDF;--card:#FCF9F1;--ink:#2A2418;--line:#E3D5B2;--gold:#E4C878}
+@media(prefers-color-scheme:dark){:root{--bg:#08070A;--card:#17140F;--ink:#F4EBD6;--line:#453820;--gold:#6E5720}}
+*{box-sizing:border-box;font-family:'ApexGrid New',serif;color:var(--ink)}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);padding:14px;max-width:560px;margin-inline:auto;font-size:17px}
+header{display:flex;justify-content:space-between;gap:8px;align-items:center}h1{font-size:21px;margin:4px 0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 10px 22px -14px #0008}
+button,select,input,textarea{width:100%;font-size:17px;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--card);margin-top:8px}
+header button{width:auto;margin:0;padding:8px 12px}button.g{background:var(--gold);font-weight:700}label{display:block;margin-top:10px}
+.big button{padding:22px;font-size:20px}.row{display:flex;gap:8px}img,audio{max-width:100%;margin-top:8px}input[type=range]{accent-color:#B8934A}
+</style></head><body>
+<header><div><h1 id="title">Field work</h1><div id="who"></div></div><button id="lang">عربي</button></header>
+<div id="msg" class="c" role="status" hidden></div>
+<div class="big" id="menu"><button class="g" data-t="progress" data-s="Update progress"></button><button data-t="material" data-s="Request material"></button><button data-t="problem" data-s="Report problem"></button></div>
+<form class="c" id="form" hidden>
+<label data-s="Building"></label><select id="building"></select>
+<label data-s="Floor"></label><select id="floor"></select>
+<div id="pg"><label data-s="Work"></label><select id="work"></select><label><span data-s="Done now"></span>: <b id="pv"></b></label><input id="percent" type="range" min="0" max="100" step="5"></div>
+<div id="mt"><label data-s="Item"></label><input id="item"><div class="row"><input id="qty" type="number" inputmode="decimal" min="0" step="any"><input id="unit"></div></div>
+<label data-s="Note"></label><textarea id="note" rows="2"></textarea>
+<label data-s="Photo"></label><input id="photo" type="file" accept="image/*" capture="environment">
+<label data-s="Voice note"></label><input id="voice" type="file" accept="audio/*" capture>
+<button class="g" data-s="Send for approval"></button><button type="button" id="back" data-s="Back"></button></form>
+<div id="items"></div>
+<button id="office" data-s="Office app" hidden></button><button id="out" data-s="Sign out"></button>
+<script>
+'use strict';
+const AR={'Field work':'العمل الميداني','Update progress':'تحديث الإنجاز','Request material':'طلب مواد','Report problem':'الإبلاغ عن مشكلة','Building':'المبنى','Floor':'الطابق','Work':'العمل','Done now':'المنجز الآن','Item':'المادة','Note':'ملاحظة','Photo':'صورة','Voice note':'ملاحظة صوتية','Send for approval':'إرسال للموافقة','Back':'رجوع','Office app':'تطبيق المكتب','Sign out':'تسجيل الخروج','Approve':'موافقة','Reject':'رفض','Pending':'قيد الانتظار','Approved':'تمت الموافقة','Rejected':'مرفوض','Sent for approval':'أُرسل للموافقة','Saved on phone. Will send when online.':'حُفظ على الهاتف وسيُرسل عند الاتصال','Quantity':'الكمية','Unit':'الوحدة','Show photo / voice':'عرض الصورة / الصوت','Waiting to send':'بانتظار الإرسال'};
+let lang='en',data=null,type='progress';const $=i=>document.getElementById(i),T=s=>lang==='ar'&&AR[s]||s;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{localStorage.setItem(k,JSON.stringify(v))};
+const say=s=>{$('msg').hidden=!s;$('msg').textContent=s||''};
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});if(r.status===401){location.href='/';}const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'Error'),{server:true});return j}
+function words(){document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-s]').forEach(e=>e.textContent=T(e.dataset.s));$('title').textContent=T('Field work');$('qty').placeholder=T('Quantity');$('unit').placeholder=T('Unit');$('lang').textContent=lang==='ar'?'English':'عربي'}
+const el=(t,s,p)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(p)p.appendChild(e);return e};
+function fill(sel,arr){const v=sel.value;sel.textContent='';arr.forEach(a=>el('option',a[1],sel).value=a[0]);if(arr.some(a=>a[0]===v))sel.value=v}
+const bld=()=>data.buildings.find(b=>b.id===$('building').value);
+const floor=()=>bld()&&bld().floors.find(f=>f.stage+'|'+f.key===$('floor').value);
+function pickers(){fill($('building'),data.buildings.map(b=>[b.id,b.name]));fill($('floor'),(bld()?bld().floors:[]).filter(f=>type==='progress'||type==='material'||f.stage==='stage1Floors').map(f=>[f.stage+'|'+f.key,type==='progress'?(f.stage==='stage1Floors'?'Civil: ':'Finishing: ')+f.title:f.title]));works()}
+function works(){const f=floor();fill($('work'),(f?f.works:[]).map(w=>[w.work,w.work]));now()}
+function now(){const f=floor(),w=f&&f.works.find(x=>x.work===$('work').value);$('percent').value=w?w.progress:0;$('pv').textContent=$('percent').value+'%'}
+function draw(){const box=$('items');box.textContent='';
+ get('fieldQueue',[]).forEach(q=>el('div',T('Waiting to send')+': '+(q.work||q.item||q.note),box).className='c');
+ (data?data.items:[]).forEach(x=>{const c=el('div',null,box);c.className='c';el('b',x.type==='progress'?x.work+': '+x.was+'% → '+x.percent+'%':x.type==='material'?x.item+' × '+x.qty+' '+x.unit:T('Report problem'),c);
+  el('div',x.floorTitle+' · '+x.by+' · '+T(x.status),c);if(x.note)el('div',x.note,c);
+  if(x.hasPhoto||x.hasVoice){const b=el('button',T('Show photo / voice'),c);b.onclick=async()=>{const m=await api('/api/field/media',{id:x.id});b.remove();if(m.photo)el('img',null,c).src=m.photo;if(m.voice){const a=el('audio',null,c);a.controls=true;a.src=m.voice}}}
+  if((x.canApprove===true || (x.canApprove===undefined && data.canApprove && x.type!=='material'))&&x.status==='Pending'){const r=el('div',null,c);r.className='row';[['Approve',true],['Reject',false]].forEach(([n,v])=>{const b=el('button',T(n),r);if(v)b.className='g';b.onclick=async()=>{b.disabled=true;try{await api('/api/field/decide',{id:x.id,approve:v});say(T(v?'Approved':'Rejected'))}catch(e){say(e.message)}load()}})}})}
+async function load(){try{data=await api('/api/field');put('fieldData',{...data,items:data.items.slice(0,20)})}catch(e){data=get('fieldData',null)}if(!data)return;$('who').textContent=data.user.name;$('office').hidden=data.user.role==='Foreman';if(data.buildings.every(b=>!b.floors.length))say('No floors yet. Ask the office to open the building and press Save once.');draw()}
+let busy=false;async function flush(){if(busy)return;busy=true;let q=get('fieldQueue',[]);while(q.length){try{await api('/api/field',q[0]);say(T('Sent for approval'))}catch(e){if(!e.server){say(T('Saved on phone. Will send when online.'));break}say(e.message)}q=get('fieldQueue',[]).slice(1);put('fieldQueue',q)}busy=false;await load()}
+const read=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function shrink(f){const i=new Image();i.src=await read(f);await i.decode();const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!data)return;type=b.dataset.t;say('');$('form').hidden=false;$('menu').hidden=true;$('pg').hidden=type!=='progress';$('mt').hidden=type!=='material';pickers()});
+const close_=()=>{$('form').reset();$('form').hidden=true;$('menu').hidden=false};
+$('back').onclick=close_;$('building').onchange=pickers;$('floor').onchange=works;$('work').onchange=now;$('percent').oninput=()=>$('pv').textContent=$('percent').value+'%';
+$('form').onsubmit=async e=>{e.preventDefault();const f=floor();if(!f)return;try{
+ const x={cid:Date.now().toString(36)+Math.random().toString(36).slice(2),type,building:$('building').value,stage:f.stage,floor:f.key,work:$('work').value,percent:+$('percent').value,item:$('item').value,qty:$('qty').value,unit:$('unit').value,note:$('note').value};
+ if(type==='material'&&!(x.item.trim()&&+x.qty>0))return say(T('Item')+' / '+T('Quantity'));
+ if($('photo').files[0])x.photo=await shrink($('photo').files[0]);
+ if($('voice').files[0]){if($('voice').files[0].size>1500000)return say('Voice note is too long (max about 1 minute)');x.voice=await read($('voice').files[0])}
+ put('fieldQueue',get('fieldQueue',[]).concat(x));close_();await flush()}catch(err){say('Could not save on this phone: '+err.message)}};
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';words();draw()};
+$('office').onclick=()=>location.href='/';
+$('out').onclick=async()=>{try{await api('/api/logout',{})}catch(e){}localStorage.removeItem('fieldData');location.href='/'};
+addEventListener('online',flush);if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+words();load().then(flush);
+</script><script src="/js/field-tasks.js"></script><!-- // B: My tasks --></body></html>

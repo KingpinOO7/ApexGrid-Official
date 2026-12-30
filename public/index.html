@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Command Center</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/apexgrid-icon-32.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0e1420" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ApexGrid" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="js/pwa.js"></script>
+  <link rel="apple-touch-icon" href="assets/apexgrid-icon-192.png" />
+  <meta name="description" content="Muscat Construction ERP with OMR double-entry ledger, offline 3D architectural digital twin, floor-wise Stage 1 & Stage 2 analytics, compliance, and SheetJS sync." />
+  <meta property="og:title" content="Muscat Construction ERP — 3D Digital Twin &amp; Project Control" />
+  <meta property="og:description" content="Muscat Construction ERP with OMR double-entry ledger, offline 3D architectural digital twin, floor-wise Stage 1 & Stage 2 analytics, compliance, and SheetJS sync." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Local Offline Libraries: Three.js (+ OrbitControls), Chart.js, SheetJS -->
+
+  <script src="lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+  <script src="lib/OrbitControls.js"></script><script>window.THREE&&THREE.OrbitControls||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>')</script>
+  <script src="lib/chart.umd.min.js"></script><script>window.Chart||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script>')</script>
+  <script src="lib/xlsx.full.min.js"></script><script>window.XLSX||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>')</script>
+
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/cockpit.css" />
+  <link rel="stylesheet" href="css/team.css" />
+  <link rel="stylesheet" href="css/enterprise.css" />
+  <link rel="stylesheet" href="css/glass-v2.css" />
+  <link rel="stylesheet" href="css/bim.css" />
+  <link rel="stylesheet" href="css/apx-theme.css" /> <!-- B: theme -->
+  <link rel="stylesheet" href="css/release-4-8-0.css" /> <!-- B 4.8.0: Command Centre redesign, graphite and champagne look -->
+  <link rel="stylesheet" href="css/release-4-7-0.css" /> <!-- B 4.7.0: left-side tab controls, assistant bottom-right -->
+  <link rel="stylesheet" href="css/release-4-5-22.css" /> <!-- B 4.5.22: hide the duplicate MR summary block; the A5 sheet is the only preview -->
+  <script>try{if(!sessionStorage.getItem("erp_boot_done")&&!/[?&]fx=0\b/.test(location.search)&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("erp-pre")}catch(e){}</script>
+</head>
+<body>
+
+  <!-- Top Navigation Bar (Strict 3 Zones) -->
+  <header class="topbar">
+    <div class="brand-title">
+      <div class="brand-mark" aria-hidden="true"><img src="assets/apexgrid-icon-64.png" alt="" width="28" height="28" /></div>
+      <div class="brand-text"><span id="project-title">Muscat Construction ERP</span><small id="project-sub" class="mono"></small></div>
+    </div>
+
+    
+
+    <div class="topbar-actions">
+      <div class="erp-clock-pill mono" title="Muscat Local Time & Next Prayer Break (Asia/Muscat UTC+4)">
+        <span id="muscat-clock-text">--:--:-- GST</span>
+        <span aria-hidden="true">·</span>
+        <span class="erp-clock-sub" id="muscat-next-prayer">Dhuhr 12:00</span>
+        <button type="button" class="erp-mini-btn" id="muscat-clock-fmt-btn">12H</button>
+      </div>
+      <span id="tm-top"></span>
+      <select class="erp-role-select" id="topbar-role-select" aria-label="Active User Authority Role" title="Switch User Role (View / Work / Approve Authority)">
+        <option value="Owner">Admin</option>
+        <option value="Site Engineer">Site Engineer</option>
+        <option value="QA/QC">QA/QC</option>
+        <option value="Storekeeper">Storekeeper</option>
+        <option value="Viewer">Viewer</option>
+      </select>
+      <button class="btn" id="erp-save-btn" type="button" title="Save all ERP modules to local storage">
+        <span>Save</span>
+        <span class="mono" id="erp-save-status" style="font-size:0.68rem;color:var(--accent-cyan);">Auto-save on</span>
+      </button>
+      <button class="btn" id="gsheet-trigger-btn" type="button" title="Connect Google Sheets published CSV URL with 30s auto-refresh">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+        </svg>
+        <span>Sheets</span>
+        <span class="mono" id="gsheet-btn-badge" style="font-size:0.70rem;color:var(--accent-cyan);display:none;">30s</span>
+      </button>
+      <input type="file" id="excel-upload-input" accept=".xlsx,.xls,.csv" hidden />
+      <button class="btn btn-primary" id="upload-trigger-btn" type="button" title="Upload any Excel file. Every sheet, row and cell is read.">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span id="upload-btn-label">Excel</span>
+      </button>
+      <button class="btn" id="erp-rtl-btn" type="button" title="Toggle English / Arabic RTL layout">عربي</button>
+      <button class="btn icon-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark and light theme" title="Toggle Dark / Light Theme">
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg id="theme-icon-moon" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Primary ERP views">
+      <button class="nav-tab active" data-tab="dashboard" type="button" title="Command Center" aria-label="Command Center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span class="nl">Command Center</span></button>
+      <button class="nav-tab" data-tab="floors" type="button" title="Floors" aria-label="Floors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span class="nl">Floors</span></button>
+      <button class="nav-tab" data-tab="stages" type="button" title="Stages" aria-label="Stages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nl">Stages</span></button>
+      <button class="nav-tab" data-tab="timeline" type="button" title="Timeline" aria-label="Timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M8 12h12M5 18h9"/></svg><span class="nl">Timeline</span></button>
+      <button class="nav-tab" data-tab="accounts" type="button" title="Accounts" aria-label="Accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v13H3zM3 10h18"/></svg><span class="nl">Accounts</span></button>
+      <button class="nav-tab" data-tab="site" type="button" title="Inventory" aria-label="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg><span class="nl">Inventory</span></button>
+      <button class="nav-tab" data-tab="datasheet" type="button" title="Data Sheet" aria-label="Data Sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 4v16"/></svg><span class="nl">Data Sheet</span></button>
+      <button class="nav-tab" data-tab="manager" type="button" title="Data Manager" aria-label="Data Manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg><span class="nl">Data Manager</span></button>
+      <button class="nav-tab" data-tab="tasks" type="button" title="Tasks" aria-label="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg><span class="nl">Tasks</span></button>
+      <button class="nav-tab" data-tab="buildings" type="button" title="Buildings" aria-label="Buildings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2"/></svg><span class="nl">Buildings</span></button>
+      <button class="nav-tab" data-tab="users" type="button" title="Users" aria-label="Users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M19 15c2 1 3 3 3 6"/></svg><span class="nl">Users</span></button>
+      <button class="nav-tab" data-tab="setup" type="button" title="Setup" aria-label="Setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span class="nl">Setup</span></button>
+      <button class="nav-tab" data-tab="workforce" type="button" title="Workforce Management" aria-label="Workforce Management"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM20 8v6M23 11h-6"/></svg><span class="nl">Workforce</span></button>
+      <button class="nav-tab" data-tab="assets" type="button" title="Tools, Machinery & Vehicles" aria-label="Tools, Machinery & Vehicles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18l-2-7H5zM7 17v3M17 17v3M7 10l2-5h6l2 5M4 20h16"/></svg><span class="nl">Assets</span></button>
+    </nav>
+
+  <main class="app-shell">
+
+    <!-- TAB 1: DASHBOARD (9-Panel Control Room: Left 3 | Centre 3 | Right 3) -->
+    <section id="tab-dashboard" class="tab-panel active">
+<div id="cockpit">
+  <div class="ck-left"><div class="glass-card ck-panel" id="ck-project"><div class="ck-h"><span>Project Details</span></div><div id="ck-project-info"></div>
+<div class="glass-card hero-summary-card" id="left-hero-panel">
+            <div class="hero-top-row">
+              <div>
+                <div style="font-size:0.68rem;color:#94a3b8;font-weight:600;">Building Completion</div>
+                <div class="hero-kpi-val" id="hero-overall-pct">0%</div>
+              </div>
+              <div class="hero-var-box">
+                <span style="font-size:0.64rem;color:#94a3b8;">Schedule</span>
+                <span class="mono" style="font-size:0.74rem;font-weight:700;color:#22d3ee;" id="hero-schedule-badge">—</span>
+              </div>
+            </div>
+            <div class="hero-stage-bars">
+              <div class="hero-stage-row">
+                <div class="hero-stage-head">
+                  <span>Stage 1 · Civil</span>
+                  <span class="mono" style="font-weight:700;color:#38bdf8;" id="hero-s1-pct">0%</span>
+                </div>
+                <div class="hero-track"><div class="hero-fill-s1" id="hero-s1-bar" style="width:0%;"></div></div>
+                <div style="font-size:0.62rem;color:#94a3b8;" class="mono" id="hero-s1-tasks">0 / 0 tasks</div>
+              </div>
+              <div class="hero-stage-row">
+                <div class="hero-stage-head">
+                  <span>Stage 2 · Finishing</span>
+                  <span class="mono" style="font-weight:700;color:#2dd4bf;" id="hero-s2-pct">0%</span>
+                </div>
+                <div class="hero-track"><div class="hero-fill-s2" id="hero-s2-bar" style="width:0%;"></div></div>
+                <div style="font-size:0.62rem;color:#94a3b8;" class="mono" id="hero-s2-tasks">0 / 0 tasks</div>
+              </div>
+            </div>
+            <div class="hero-foot-meta mono">
+              <span id="hero-plot-meta">—</span>
+              <span id="hero-levels-meta">10 Levels</span>
+            </div>
+          </div>
+<div class="glass-card timeline-compact-card" id="left-timeline-card">
+            <div class="section-kicker" style="margin:0;">Timeline</div>
+            <div class="tl-grid-2">
+              <div class="tl-row">
+                <span class="tl-label">Start Date</span>
+                <span class="tl-value mono" id="tl-start">—</span>
+              </div>
+              <div class="tl-row">
+                <span class="tl-label">End Date</span>
+                <span class="tl-value mono" id="tl-end">—</span>
+              </div>
+              <div class="tl-row">
+                <span class="tl-label">Days Left</span>
+                <span class="tl-value mono" id="tl-days-left">—</span>
+              </div>
+              <div class="tl-row">
+                <span class="tl-label">Comparison</span>
+                <span class="tl-value mono" id="tl-schedule-detail">—</span>
+              </div>
+            </div>
+            <div class="tl-status">
+              <span class="tl-label">Schedule Status</span>
+              <span class="tl-status-text" id="tl-schedule-status">—</span>
+            </div>
+          </div></div>
+<div class="glass-card floor-matrix-card">
+            <div class="section-kicker" style="margin:0;">
+              <span>Floor Matrix</span>
+              <span class="mono" id="floor-count-label">0</span>
+            </div>
+            <div class="floor-stack" id="left-floor-cards"></div>
+          </div>
+<div class="glass-card ck-panel" id="ck-flats"><div class="ck-h"><span>Flats</span><b id="ck-flats-pct"></b></div><div class="ck-body"></div></div></div>
+  <div class="ck-center"><div class="glass-card viewport-card">
+            <div class="viewport-header">
+              <div>
+                <h1 class="viewport-title" id="viewport-floor-heading">NO FLOOR SELECTED</h1>
+                <div class="viewport-meta" id="viewport-floor-meta">
+                  <span>Overall <strong class="mono">0%</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>Stage 1 Civil <strong class="mono">0%</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>Stage 2 Finishing <strong class="mono">0%</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span class="mono">EL +4.00m</span>
+                </div>
+              </div>
+              <div class="vp-head-right"><button type="button" class="vp-btn bim-builder-btn" id="bim-builder-btn" title="Upload 2D floor plans and generate a 3D building (offline, no API key)">📐 2D → 3D Builder</button><div class="viewport-meta mono" id="viewport-source-meta">No project data loaded</div></div>
+            </div>
+            
+            <div class="viewport-stage" id="three-container">
+              <canvas id="three-canvas"></canvas>
+<div class="vp-layers" role="group" aria-label="Structural layers"><button type="button" class="vp-btn active" id="vp-layer-columns" data-layer="columns">Cols</button><button type="button" class="vp-btn active" id="vp-layer-slabs" data-layer="slabs">Slabs</button><button type="button" class="vp-btn active" id="vp-layer-walls" data-layer="walls">Walls</button><button type="button" class="vp-btn active" id="vp-layer-openings" data-layer="openings">Openings</button><button type="button" class="vp-btn active" id="vp-layer-finishing" data-layer="finishing">Finish</button><button type="button" class="vp-btn active" id="vp-layer-labels" data-layer="labels">Labels</button></div>
+<div class="vp-focus"><div id="ck-ring"></div><button type="button" class="vp-btn" id="vp-isolate-btn">Isolate</button><button type="button" class="vp-btn" id="vp-roof-btn">Roof Top</button></div>
+              <div class="viewport-dims-badge mono" id="viewport-dims-badge">No project progress loaded</div>
+              <div class="viewport-legend-badge mono" id="viewport-legend-badge">
+                <span class="vp-leg-item"><span class="vp-leg-swatch" style="background:#00D2FF;"></span>Live</span>
+                <span class="vp-leg-item"><span class="vp-leg-swatch" style="background:#b4b6b8;"></span>Civil Built</span>
+                <span class="vp-leg-item"><span class="vp-leg-swatch" style="background:#FF8C00;"></span>Finishing</span>
+                <span class="vp-leg-item"><span class="vp-leg-swatch" style="border:1px dashed #C8844E;background:transparent;"></span>Rebar / Ghost</span>
+              </div>
+            </div>
+            <div class="vp-modes vp-btn-group" role="group" aria-label="3D view modes"><button type="button" class="vp-btn" id="vp-mode-complete" data-view-mode="complete" title="Full completed 3D architectural model">Complete 3D Mode</button><button type="button" class="vp-btn" id="vp-mode-blueprint" data-view-mode="blueprint" title="Blueprint grid and translucent architectural edge lines">3D Blueprint</button><button type="button" class="vp-btn" id="vp-mode-hologram" data-view-mode="hologram" title="Luminous cyan hologram inspection mode">Hologram</button><button type="button" class="vp-btn active" id="vp-mode-progress" data-view-mode="progress" title="Excel-linked live floor &amp; stage construction progress">Live Progress</button></div>
+<div class="viewport-bottom-bar"><div class="vp-btn-group vp-cams"><button type="button" class="vp-btn active" id="vp-cam-iso" data-cam-preset="iso" title="Default 3D isometric framing">3D</button><button type="button" class="vp-btn" id="vp-cam-front" data-cam-preset="front" title="Front elevation">Front</button><button type="button" class="vp-btn" id="vp-cam-top" data-cam-preset="top" title="Plan top view">Top</button><button type="button" class="vp-btn" id="vp-orbit-btn" title="Toggle smooth auto-orbit">Auto-Orbit</button><button type="button" class="vp-btn" id="vp-reset-btn" title="Reset all filters and selection to Live Progress &amp; Auto-Orbit">Reset</button></div>
+              <span class="explode-slider-label">Floor Separation</span>
+              <div class="explode-slider-wrap">
+                <button type="button" class="explode-end-btn" id="vp-explode-close-btn" title="Close floors">Closed</button>
+                <input type="range" id="vp-explode-slider" class="explode-range" min="0" max="100" step="1" value="0" aria-label="Separate floors vertically" />
+                <button type="button" class="explode-end-btn" id="vp-explode-open-btn" title="Separate floors">Expanded</button>
+              </div>
+              <span class="explode-value-pill mono" id="vp-explode-value">+0.0m / flr</span>
+            </div>
+          </div></div>
+  <div class="ck-right"><div class="glass-card ck-panel" id="ck-phases"><div class="ck-h"><span>Project Timeline &amp; Phases</span></div><div class="ck-body"></div></div><div class="glass-card ck-panel" id="ck-ongoing"><div class="ck-h"><span>Current Ongoing Tasks</span></div><div class="ck-body"></div></div><div class="glass-card ck-panel" id="ck-workforce"><div class="ck-h"><span>Workforce on Site</span><b id="ck-wf-total"></b></div><div class="ck-body"></div></div></div>
+  <div class="ck-deck glass-card" data-show="progress">
+    <div class="ck-tabs"><button type="button" class="vp-btn active" data-deck="progress">Progress</button><button type="button" class="vp-btn" data-deck="overview">Overview</button><button type="button" class="vp-btn" data-deck="trends">Trends</button><button type="button" class="vp-btn" data-deck="charts">Donuts & Radar</button><button type="button" class="vp-btn" data-deck="calendar">KPIs & Months</button><button type="button" class="vp-btn" data-deck="site">Floor & Site</button></div>
+    <div class="ck-page" data-page="progress"><div class="ck-tile" id="ck-c-overall"></div><div class="ck-tile" id="ck-c-s1"></div><div class="ck-tile" id="ck-c-floors"></div><div class="ck-tile" id="ck-c-s2"></div></div>
+    <div class="ck-ov" id="erp-overview"></div>
+    <div class="ck-page" data-page="charts"><div class="glass-card card-pad">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+              <div>
+                <h2 class="card-heading">Overall Progress</h2>
+                <p class="card-sub" id="overall-sub-label">Stage 1 &amp; Stage 2 Combined</p>
+              </div>
+              <span class="mono" style="font-size:0.72rem;color:var(--text-muted);" id="overall-plot-label"></span>
+            </div>
+            <div class="donut-hero-wrap">
+              <div class="donut-box">
+                <canvas id="chart-overall-donut"></canvas>
+                <div class="donut-center">
+                  <span class="donut-center-val" id="overall-pct-text">0%</span>
+                  <span class="donut-center-lbl">Overall</span>
+                </div>
+              </div>
+              <div class="donut-stats" id="overall-stats-lines"></div>
+            </div>
+            <div class="stage-donuts-inline">
+              <div class="stage-mini-donut">
+                <div class="donut-box-sm">
+                  <canvas id="chart-stage1-donut"></canvas>
+                  <div class="donut-center">
+                    <span class="donut-center-val" id="stage1-pct-text">0%</span>
+                  </div>
+                </div>
+                <div class="stage-mini-meta">
+                  <span style="font-size:0.74rem;font-weight:700;color:var(--text-primary);">Stage 1</span>
+                  <span style="font-size:0.65rem;color:var(--text-muted);">Civil Work</span>
+                  <span class="mono" style="font-size:0.65rem;color:var(--accent-blue);" id="stage1-count-text">0 / 0</span>
+                </div>
+              </div>
+
+              <div class="stage-mini-donut">
+                <div class="donut-box-sm">
+                  <canvas id="chart-stage2-donut"></canvas>
+                  <div class="donut-center">
+                    <span class="donut-center-val" id="stage2-pct-text">0%</span>
+                  </div>
+                </div>
+                <div class="stage-mini-meta">
+                  <span style="font-size:0.74rem;font-weight:700;color:var(--text-primary);">Stage 2</span>
+                  <span style="font-size:0.65rem;color:var(--text-muted);">Finishing</span>
+                  <span class="mono" style="font-size:0.65rem;color:var(--accent-teal);" id="stage2-count-text">0 / 0</span>
+                </div>
+              </div>
+            </div>
+          </div><div class="glass-card card-pad bar-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <h2 class="card-heading">Floor-wise Progress</h2>
+                <p class="card-sub" id="bar-selected-label">Highlighted floor</p>
+              </div>
+              <span class="mono" style="font-size:0.74rem;color:var(--accent-cyan);" id="bar-selected-pct">0%</span>
+            </div>
+            <div class="bar-chart-wrap">
+              <canvas id="chart-floor-bars"></canvas>
+            </div>
+          </div><div class="glass-card card-pad radar-dash-card">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+              <div>
+                <h2 class="card-heading">Stage 2 Disciplines</h2>
+                <p class="card-sub">Finishing trade averages</p>
+              </div>
+              <span class="mono" style="font-size:0.72rem;color:var(--accent-teal);" id="dashboard-radar-avg">0%</span>
+            </div>
+            <div class="radar-dash-wrap">
+              <canvas id="chart-dashboard-radar"></canvas>
+            </div>
+          </div></div>
+    <div class="ck-page" data-page="site"><div class="glass-card subpanel-card" id="center-floor-tasks-card">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+                <h2 class="card-heading" id="center-floor-tasks-title">Selected Floor Breakdown</h2>
+                <span class="mono" style="font-size:0.74rem;font-weight:700;color:var(--accent-cyan);" id="center-floor-tasks-pct">0%</span>
+              </div>
+              <div id="center-floor-tasks-body"></div>
+            </div><div class="glass-card subpanel-card" id="center-site-log-card">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+                <h2 class="card-heading">Site Visits &amp; Materials</h2>
+                <span class="mono" style="font-size:0.70rem;color:var(--text-muted);" id="center-site-log-count">Excel Log</span>
+              </div>
+              <div id="center-site-log-body"></div>
+            </div><div class="glass-card ck-panel" id="ck-contractors"><div class="ck-h"><span>Contractors</span></div><div class="ck-body"></div></div></div>
+  </div>
+</div>
+</section>
+
+    <section id="tab-tasks" class="tab-panel"><div class="glass-card card-pad" id="tm-tasks"></div></section>
+    <section id="tab-buildings" class="tab-panel"><div class="glass-card card-pad" id="tm-buildings"></div></section>
+    <section id="tab-users" class="tab-panel"><div class="glass-card card-pad" id="tm-users"></div></section>
+    <!-- DATA MANAGER -->
+    <section id="tab-manager" class="tab-panel"><div class="glass-card card-pad" id="dm-root"></div></section>
+
+    <!-- TAB 2: FLOORS -->
+    <section id="tab-floors" class="tab-panel">
+      <div class="toolbar">
+        <div class="seg-group" id="floors-tab-selector"></div>
+      </div>
+      <div class="subview-grid-2">
+        <div class="glass-card card-pad">
+          <div id="floors-summary-panel"></div>
+          <div id="floors-erp-sliders"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="subview-grid-even">
+            <div class="glass-card card-pad" id="floors-stage1-panel"></div>
+            <div class="glass-card card-pad" id="floors-stage2-panel"></div>
+          </div>
+          <div class="glass-card card-pad" id="floors-flats-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAGES -->
+    <section id="tab-stages" class="tab-panel">
+      <div class="subview-grid-even">
+        <div class="glass-card card-pad">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;">
+            <div>
+              <h2 class="card-heading">Stage 1 — Civil Work Breakdown</h2>
+              <p class="card-sub">Average across all floors in loaded Excel</p>
+            </div>
+            <span class="mono" style="font-size:1.1rem;font-weight:700;color:var(--accent-cyan);" id="stages-s1-avg">0%</span>
+          </div>
+          <div class="task-list" id="stages-s1-list"></div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-hairline);">
+            <h3 class="card-heading">Stage 2 — Trade Completion Radar</h3>
+            <p class="card-sub">Finishing work-item averages across floors</p>
+            <div class="radar-wrap">
+              <canvas id="chart-stage2-radar"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;">
+            <div>
+              <h2 class="card-heading">Stage 2 — Finishing Breakdown</h2>
+              <p class="card-sub">Average across all floors in loaded Excel</p>
+            </div>
+            <span class="mono" style="font-size:1.1rem;font-weight:700;color:var(--accent-teal);" id="stages-s2-avg">0%</span>
+          </div>
+          <div class="task-list" id="stages-s2-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TIMELINE -->
+    <section id="tab-timeline" class="tab-panel">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">Project Details</h2>
+          <p class="card-sub">Fields read from Project Info &amp; Timeline sheet</p>
+          <div class="kv-grid" id="timeline-project-details"></div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">Project Milestones</h2>
+          <p class="card-sub">Planned vs. Actual start/end dates and schedule variance</p>
+          <div class="table-wrap" id="timeline-milestones-table"></div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">Engineer Visits</h2>
+          <p class="card-sub">Records from Engineer Visits sheet</p>
+          <div class="table-wrap" id="timeline-visits-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATA SHEET (Built-in Live Editable Spreadsheet + Google Sheets CSV Sync) -->
+    <section id="tab-datasheet" class="tab-panel">
+      <div class="glass-card card-pad">
+        <div class="gsheet-sync-bar" id="gsheet-inline-bar">
+          <span style="font-size:0.75rem;font-weight:700;color:var(--text-primary);white-space:nowrap;">Google Sheets CSV</span>
+          <input type="url" id="gsheet-url-input" class="gsheet-url-input" placeholder="Paste Google Sheets published CSV URL (or share link)..." />
+          <label class="gsheet-toggle-lbl">
+            <input type="checkbox" id="gsheet-autosync-chk" checked />
+            <span>Auto-refresh 30s</span>
+          </label>
+          <button type="button" class="btn" id="gsheet-sync-now-btn" style="min-height:32px;padding:5px 11px;font-size:0.75rem;">Sync Now</button>
+          <button type="button" class="btn" id="gsheet-disconnect-btn" style="min-height:32px;padding:5px 10px;font-size:0.75rem;display:none;">Disconnect</button>
+          <span class="gsheet-status-pill mono" id="gsheet-status-text">Not connected</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="seg-group" id="datasheet-switcher"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input type="search" id="datasheet-search" class="search-input" placeholder="Filter rows..." />
+            <button type="button" class="btn" id="datasheet-add-row-btn" style="min-height:36px;padding:6px 11px;font-size:0.76rem;display:none;">+ Add Row</button>
+            <button type="button" class="btn" id="datasheet-export-btn" style="min-height:36px;padding:6px 11px;font-size:0.76rem;">Export CSV</button>
+          </div>
+        </div>
+        <div id="datasheet-meta" class="card-sub"></div>
+        <div id="datasheet-extra-top"></div>
+        <div class="table-wrap" style="max-height:62vh;overflow-y:auto;" id="datasheet-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ACCOUNTS & OMR DOUBLE-ENTRY LEDGER -->
+    <section id="tab-accounts" class="tab-panel">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="glass-card card-pad">
+          <div class="toolbar" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-heading">OMR Financial Overview &amp; Double-Entry Ledger</h2>
+              <p class="card-sub">Integer baisa precision (1 OMR = 1000 baisa) · Owner-side material &amp; contractor accounting</p>
+            </div>
+            <button type="button" class="btn" id="acc-export-csv-btn">Export Ledger CSV (BOM)</button>
+          </div>
+          <div class="kv-grid" id="acc-kpi-grid"></div>
+        </div>
+
+        <div class="glass-card card-pad" id="acc-5d-card">
+          <div class="toolbar" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-heading">5D Cost &amp; Quantities · Budget Variance (OMR)</h2>
+              <p class="card-sub">Quantities are taken from the 3D model and priced with the unit rates below. Earned value follows the live floor progress.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn" id="acc-5d-rates-btn">Unit rates</button><button type="button" class="btn" id="acc-5d-export-btn">Export 5D (Excel)</button></div>
+          </div>
+          <div class="kv-grid" id="acc-5d-kpi"></div>
+          <div id="acc-5d-rates" class="bim-rates" style="display:none;"></div>
+          <div class="table-wrap"><table><thead><tr><th>Floor</th><th class="num">BOQ budget (OMR)</th><th class="num">Earned (OMR)</th><th class="num">Complete</th><th class="num">Allocated actual (OMR)</th><th class="num">Variance (OMR)</th></tr></thead><tbody id="acc-5d-floors"></tbody></table></div>
+          <h3 class="card-heading" style="margin-top:14px;font-size:.9rem;">3D Element Click-to-Inspect</h3>
+          <p class="card-sub">Click any column, slab, wall, window, door or flat in the Command Center 3D view. Its quantity, progress and cost appear here.</p>
+          <div id="acc-5d-inspect" class="bim-inspect-card">Nothing selected yet. Open the Command Center and click an element in the 3D building.</div>
+          <div class="table-wrap"><table><thead><tr><th>Item</th><th>Unit</th><th class="num">Total qty</th><th class="num">Done qty</th><th class="num">Budget (OMR)</th><th class="num">Earned (OMR)</th></tr></thead><tbody id="acc-5d-items"></tbody></table></div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">Create Payment Voucher</h2>
+          <p class="card-sub">Workflow: PENDING → APPROVED (posts Expense/VAT/Retention/AP) → PAID (clears AP vs Bank/Cash/Cheque)</p>
+          <div class="erp-form-grid">
+            <div class="erp-field"><label for="acc-v-no">Voucher No.</label><input id="acc-v-no" class="search-input mono" placeholder="PV-2026-004" /></div>
+            <div class="erp-field"><label for="acc-v-date">Date</label><input id="acc-v-date" type="date" class="search-input mono" /></div>
+            <div class="erp-field"><label for="acc-v-payee">Payee</label><input id="acc-v-payee" class="search-input" value="" /></div>
+            <div class="erp-field">
+              <label for="acc-v-cat">Category</label>
+              <select id="acc-v-cat" class="select-input">
+                <option value="SUPPLIER">5100 · Materials / Supplier</option>
+                <option value="CONTRACTOR_CIVIL">5200 · Contractor 1 (Civil &amp; Steel)</option>
+                <option value="CONTRACTOR_FINISHING">5210 · Contractor 2 (Finishing)</option>
+                <option value="CONTRACTOR_ALUM_WOOD">5220 · Contractor 3 (Alum / UPVC / Wood)</option>
+                <option value="CONTRACTOR_MASONRY">5230 · Masonry Contractor</option>
+                <option value="SALARIED_PAYROLL">5300 · Salaried Payroll</option>
+                <option value="PER_VISIT_ENGINEER">5400 · Per-Visit Engineers</option>
+                <option value="COMPLIANCE_FEE">5500 · Compliance &amp; Authority Fees</option>
+              </select>
+            </div>
+            <div class="erp-field">
+              <label for="acc-v-mode">Payment Mode</label>
+              <select id="acc-v-mode" class="select-input">
+                <option value="BANK_TRANSFER">Bank Transfer (1010)</option>
+                <option value="CHEQUE">Cheque Issued (1030)</option>
+                <option value="CASH">Cash / Petty Cash (1020)</option>
+              </select>
+            </div>
+            <div class="erp-field"><label for="acc-v-gross">Gross (OMR)</label><input id="acc-v-gross" type="number" step="0.001" class="search-input mono" value="" /></div>
+            <div class="erp-field"><label for="acc-v-ret">Retention % (0–20)</label><input id="acc-v-ret" type="number" min="0" max="20" step="1" class="search-input mono" value="" /></div>
+            <div class="erp-field"><label for="acc-v-ref">Ref / Invoice No.</label><input id="acc-v-ref" class="search-input mono" placeholder="INV-2026-88" /></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;">
+            <label class="gsheet-toggle-lbl"><input type="checkbox" id="acc-v-vat" checked /><span>+5% Oman VAT Input (1300)</span></label>
+            <button type="button" class="btn btn-primary" id="acc-create-voucher-btn">Issue Payment Voucher</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Voucher</th><th>Date</th><th>Payee</th><th>Category</th><th>Mode</th>
+                  <th class="num">Gross</th><th class="num">VAT</th><th class="num">Ret.</th><th class="num">Net OMR</th>
+                  <th>Status</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="acc-voucher-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h2 class="card-heading">General Ledger Trial Balance</h2>
+              <p class="card-sub">Live double-entry verification across posted OMR accounts</p>
+            </div>
+            <span id="acc-tb-status" class="mono status-text-done">Balanced</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account</th><th>Description</th><th class="num">Debit (OMR)</th><th class="num">Credit (OMR)</th></tr></thead>
+              <tbody id="acc-tb-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: SITE, PROCUREMENT, COMPLIANCE & PHOTO VAULT -->
+    <section id="tab-site" class="tab-panel">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="glass-card card-pad" id="inv-card">
+          <div class="toolbar" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-heading">Live Stock</h2>
+              <p class="card-sub">Receipts and issues are read from the Stock Items Register. Record every delivery and site issue there; this table shows the BOQ forecast beside actual store balances.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn" id="inv-reset-btn" title="Stock receipts are managed in Stock Items Register">Stock register controls receipts</button><button type="button" class="btn" id="inv-export-btn">Export stock (Excel)</button></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Material</th><th>Unit</th><th class="num">Total Received</th><th class="num">Stock Issued</th><th class="num">Stock On Hand</th><th>Source</th><th>Status</th><th>Order</th></tr></thead><tbody id="inv-tbody"></tbody></table></div>
+        </div>
+        <div class="glass-card card-pad" id="office-requisition-card">
+          <div class="toolbar"><div><h2 class="card-heading">Office Material Requisitions</h2><p class="card-sub">Multi-item requests are saved centrally. Owner/Admin assigns the approver; only Owner/Admin or that assigned user can decide.</p></div><button type="button" class="btn" id="office-mr-refresh">Refresh requisitions</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Request</th><th>Date</th><th>Items</th><th>Stage / Floor</th><th>Requested By</th><th>Status</th><th>Decision</th></tr></thead><tbody id="office-mr-tbody"><tr><td colspan="7" class="empty-state">Loading requisitions…</td></tr></tbody></table></div>
+          <p class="card-sub" id="office-mr-note" role="status" aria-live="polite"></p>
+        </div>
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">Material Requisition &amp; Company Letterhead Cloner</h2>
+          <p class="card-sub">Upload company letterhead scan, complete requisition details, and print or save as PDF</p>
+          <div class="subview-grid-even" style="margin-top:12px;">
+            <div id="erp-site-no-print" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="erp-field"><label for="erp-lh-file">Upload Company Letterhead / Form Scan</label><input type="file" id="erp-lh-file" accept="image/*" class="search-input" /></div>
+              <div class="erp-field"><label for="erp-mr-item">Material Description</label><input id="erp-mr-item" class="search-input" value="" /></div>
+              <div class="erp-field"><label for="erp-mr-qty">Requested Quantity</label><input id="erp-mr-qty" class="search-input" value="" /></div>
+              <div class="erp-field" style="grid-column:1/-1"><label>Additional materials (one request can include multiple products)</label><div id="erp-mr-extra-lines"></div><button type="button" class="btn" id="erp-mr-add-line" style="margin-top:8px">Add another material</button></div>
+              <div class="erp-field">
+                <label for="erp-mr-stage">Construction Stage</label>
+                <select id="erp-mr-stage" class="select-input"><option value="stage1Floors">Stage 1 — Civil</option><option value="stage2Floors">Stage 2 — Finishing</option></select>
+              </div>
+              <div class="erp-field">
+                <label for="erp-mr-floor">Target Floor Level</label>
+                <select id="erp-mr-floor" class="select-input">
+                  <option value="" selected>Select floor</option><option>G-F</option><option>1-F</option><option>2-F</option><option>3-F</option><option>4-F</option><option>5-F</option><option>6-F</option><option>7-F</option><option>PH</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary" id="erp-submit-mr-btn">Submit Material Requisition</button>
+              <button type="button" class="btn" id="erp-print-mr-btn">Print Material Requisition (A5)</button>
+              <button type="button" class="btn" id="erp-print-voucher-btn">Print Latest Payment Voucher (A5)</button>
+            </div>
+            <div class="erp-letterhead-sheet" id="erp-letterhead-preview">
+              <div class="erp-dup-hide" style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                  <strong id="erp-lh-proj" style="font-size:1rem;">PROJECT DETAILS NOT SET</strong>
+                  <div id="erp-lh-sub" style="font-size:0.75rem;color:#475569;">Company / Project Details</div>
+                </div>
+                <div style="font-size:0.75rem;text-align:right;"><strong>MATERIAL REQUISITION</strong><div class="mono" id="erp-prev-mr-no"></div></div>
+              </div>
+              <div id="erp-lh-img-slot"></div>
+              <p class="erp-dup-hide" style="font-size:0.84rem;margin:12px 0;">
+                <strong>Target Level:</strong> <span id="erp-prev-floor"></span> &nbsp;|&nbsp;
+                <strong>Item:</strong> <span id="erp-prev-item"></span> &nbsp;|&nbsp;
+                <strong>Qty:</strong> <span id="erp-prev-qty"></span>
+              </p>
+              <div class="erp-dup-hide" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:36px;font-size:0.76rem;border-top:1px solid #cbd5e1;padding-top:8px;">
+                <div>Requested By:<br/><strong>Site Engineer</strong></div>
+                <div>Stock Verified:<br/><strong>Storekeeper</strong></div>
+                <div>Approved By:<br/><strong>Project Owner</strong></div>
+              </div>
+              <div id="erp-a5-preview" style="margin-top:12px;">
+                <div style="font-size:0.76rem;color:#475569;margin-bottom:6px;"><strong>Live A5 preview</strong> — updates as you type the item, quantity and floor (this is exactly what prints).</div>
+                <iframe id="erp-a5-preview-frame" title="A5 Material Requisition live preview" style="width:100%;height:520px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;display:block;"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subview-grid-even">
+          <div class="glass-card card-pad">
+            <h2 class="card-heading">Supervisor Sign-Off Stamps</h2>
+            <p class="card-sub">Requires Approver permission (Owner / Site Engineer / QA/QC)</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <select id="erp-sign-floor" class="select-input"><option value="" selected>Select floor</option><option>G-F</option><option>1-F</option><option>2-F</option><option>3-F</option><option>4-F</option><option>5-F</option><option>6-F</option><option>7-F</option><option>PH</option></select>
+              <select id="erp-sign-stage" class="select-input"><option>Civil</option><option>Electrical</option><option>Finishing</option><option>Fire PACDA</option><option>Lifting</option></select>
+              <input id="erp-sign-init" class="search-input mono" style="width:105px;" value="" placeholder="Initials" />
+              <button type="button" class="btn btn-primary" id="erp-sign-btn">Stamp</button>
+            </div>
+            <div class="task-list" id="erp-sign-list"></div>
+          </div>
+
+          <div class="glass-card card-pad">
+            <h2 class="card-heading">Workforce Split (Salaried vs Contractor)</h2>
+            <p class="card-sub">Active daily site manpower &amp; output tracking</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Trade</th><th>Type</th><th class="num">Active</th><th>Output / Day</th></tr></thead>
+                <tbody id="erp-workforce-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">PACDA Fire Safety, Lifting &amp; Municipality Compliance</h2>
+          <p class="card-sub">Regulatory approvals and inspection readiness</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Authority</th><th>Certificate / Scope</th><th>Floors</th><th>Status</th></tr></thead>
+              <tbody id="erp-compliance-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <h2 class="card-heading">Mandatory-Photo Site Check-In &amp; Media Vault</h2>
+          <p class="card-sub">Site photo or video upload is mandatory before logging check-in</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+            <select id="erp-chk-unit" class="select-input">
+              <option>SHOP-1</option><option>F-101</option><option>F-204</option><option>F-301</option><option>F-501</option><option>F-801 (PH)</option>
+            </select>
+            <select id="erp-chk-status" class="select-input">
+              <option value="Completed">Completed</option>
+              <option value="In-Progress">In-Progress</option>
+            </select>
+            <input type="file" id="erp-chk-photo" accept="image/*,video/*" class="search-input" />
+            <button type="button" class="btn btn-primary" id="erp-checkin-btn">Log Photo &amp; Check-In</button>
+          </div>
+          <div class="erp-gallery-grid" id="erp-gallery-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: PROJECT SETUP, AUTHORITY MATRIX & VALIDATED BACKUPS -->
+    <section id="tab-setup" class="tab-panel">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="erp-subnav" id="setup-subnav" role="tablist"><button type="button" class="active" data-sec="general" role="tab">General</button><button type="button" data-sec="backup" role="tab" hidden>Backup</button></div>
+        <div class="glass-card card-pad">
+          <div class="toolbar" style="margin-bottom:6px;">
+            <div>
+              <h2 class="card-heading">Editable Project Metadata</h2>
+              <p class="card-sub">Updates the topbar, 3D HUD, accounts budget, and printable requisitions live</p>
+            </div>
+            <label class="erp-switch" style="display:inline-flex;gap:6px;align-items:center;margin-inline-end:10px;font-size:.78rem;"><input type="checkbox" id="setup-autosave" checked> <span>Auto-save</span></label>
+            <label class="erp-switch" style="display:inline-flex;gap:6px;align-items:center;margin-inline-end:10px;font-size:.78rem;"><span>Time format</span> <select id="setup-timefmt" class="erp-role-select" aria-label="Time format"><option value="12" selected>12-hour</option><option value="24">24-hour</option></select></label>
+            <button type="button" class="btn btn-primary" id="setup-save-btn">Save All Modules</button>
+          </div>
+          <div class="erp-form-grid">
+            <div class="erp-field"><label for="setup-proj">Project Name</label><input id="setup-proj" class="search-input" /></div>
+            <div class="erp-field"><label for="setup-owner">Owner / Client</label><input id="setup-owner" class="search-input" /></div>
+            <div class="erp-field"><label for="setup-plot">Plot Number</label><input id="setup-plot" class="search-input mono" /></div>
+            <div class="erp-field"><label for="setup-location">Location</label><input id="setup-location" class="search-input" /></div>
+            <div class="erp-field"><label for="setup-coords">Coordinates</label><input id="setup-coords" class="search-input mono" /></div>
+            <div class="erp-field"><label for="setup-eng">Site Engineer / Consultant</label><input id="setup-eng" class="search-input" /></div>
+            <div class="erp-field"><label for="setup-inchg">Site In-Charge</label><input id="setup-inchg" class="search-input" /></div>
+            <div class="erp-field"><label for="setup-budget">Approved Budget (OMR)</label><input id="setup-budget" type="number" class="search-input mono" /></div>
+            <div class="erp-field"><label for="setup-start">Start Date</label><input id="setup-start" class="search-input mono" /></div>
+            <div class="erp-field"><label for="setup-end">Target Completion</label><input id="setup-end" class="search-input mono" /></div>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <div class="toolbar" style="margin-bottom:8px;">
+            <div>
+              <h2 class="card-heading">View / Work / Approve Authority Matrix</h2>
+              <p class="card-sub">Switch active role to enforce module-level permissions</p>
+            </div>
+            <select id="setup-role-select" class="erp-role-select">
+              <option value="Owner">Admin</option>
+              <option value="Site Engineer">Site Engineer</option>
+              <option value="QA/QC">QA/QC</option>
+              <option value="Storekeeper">Storekeeper</option>
+              <option value="Viewer">Viewer</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Role</th><th>Floors &amp; 3D</th><th>Accounts</th><th>Procurement</th><th>Compliance</th><th>Setup &amp; Backup</th><th>Data Sheet</th></tr>
+              </thead>
+              <tbody id="setup-authority-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad" id="setup-backup-card" hidden>
+          <h2 class="card-heading">Backup and restore</h2>
+          <p class="card-sub">Only the Admin can see this page. A backup is one file that holds all the data of this building. Keep copies on a USB drive or another computer.</p>
+          <div class="erp-bk-grid">
+            <div class="erp-bk"><button type="button" class="btn btn-primary" id="setup-export-json-btn">Back up now</button><p>Saves a backup file of everything in this building to your computer.</p></div>
+            <div class="erp-bk"><input type="file" id="setup-import-json-input" accept=".json" hidden /><button type="button" class="btn" id="setup-import-json-btn">Restore a backup</button><p>Replaces today's data with a backup file you choose. Make a backup first.</p></div>
+            <div class="erp-bk"><button type="button" class="btn" id="setup-export-csv-btn">Export accounts (CSV)</button><p>Saves the accounts ledger as a sheet that opens in Excel.</p></div>
+            <div class="erp-bk"><button type="button" class="btn erp-danger" id="setup-reset-btn">Reset to starting data</button><p>Removes your changes and goes back to the sample data. This cannot be undone, so back up first.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-workforce" class="tab-panel">
+      <div class="glass-card card-pad" id="workforce-root">
+        <div class="toolbar"><div><h2 class="card-heading">Workforce Management</h2><p class="card-sub">Company employees, contractors, subcontractors and daily-wage workers</p></div><button class="btn btn-primary" id="wf-new">Add Workforce Record</button></div>
+        <div id="wf-form-wrap" hidden class="glass-card card-pad" style="margin:12px 0;"><h3 class="card-heading">New Workforce Record</h3><form id="wf-form" class="erp-form-grid">
+          <div class="erp-field"><label>Record Code (automatic)</label><input id="wf-code" class="search-input mono" readonly placeholder="Generated on save" /></div>
+          <div class="erp-field"><label>Worker Type</label><select id="wf-type" class="search-input"><option value="employee">Company Employee — Salary</option><option value="contractor">Contractor / Subcontractor</option><option value="daily">Daily-wage Worker</option></select></div>
+          <div class="erp-field"><label>Full Name / Company</label><input id="wf-name" class="search-input" required maxlength="120" /></div>
+          <div class="erp-field"><label>Work Category / Trade</label><input id="wf-trade" class="search-input" required placeholder="Masonry, electrical, labour…" /></div>
+          <div class="erp-field"><label>Phone</label><input id="wf-phone" class="search-input" /></div>
+          <div class="erp-field"><label>Monthly Salary (OMR)</label><input id="wf-salary" class="search-input" type="number" min="0" step="0.001" /></div>
+          <div class="erp-field"><label>Daily Rate (OMR)</label><input id="wf-rate" class="search-input" type="number" min="0" step="0.001" /></div>
+          <div class="erp-field"><label>Days Worked / Hired</label><input id="wf-days" class="search-input" type="number" min="0" step="0.5" value="0" /></div>
+          <div class="erp-field"><label>Contract Value (OMR)</label><input id="wf-contract-value" class="search-input" type="number" min="0" step="0.001" /></div>
+          <div class="erp-field"><label>Contract / Payment Notes</label><input id="wf-notes" class="search-input" /></div>
+          <div class="erp-field"><label>Photo / Logo</label><input id="wf-photo" type="file" accept="image/*" class="search-input" /></div>
+          <div class="erp-field"><label>Building / Project</label><select id="wf-building" class="search-input"><option value="">Company-wide / Unassigned</option></select></div>
+          <div class="erp-field"><label>Project / Stage</label><input id="wf-stage" class="search-input" placeholder="Project, Stage 1 / Stage 2" /></div>
+          <div class="toolbar" style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Save Record</button><button class="btn" type="button" id="wf-cancel">Cancel</button></div>
+        </form></div>
+        <div id="wf-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-assets" class="tab-panel">
+      <div class="glass-card card-pad" id="assets-root">
+        <div class="toolbar"><div><h2 class="card-heading">Tools, Machinery & Vehicles</h2><p class="card-sub">Register and track company-owned and externally rented assets</p></div><button class="btn btn-primary" id="as-new">Add Asset</button></div>
+        <div id="as-form-wrap" hidden class="glass-card card-pad" style="margin:12px 0;"><h3 class="card-heading">New Asset Record</h3><form id="as-form" class="erp-form-grid">
+          <div class="erp-field"><label>Asset Code (automatic)</label><input id="as-code" class="search-input mono" readonly placeholder="Generated on save" /></div>
+          <div class="erp-field"><label>Asset Category</label><select id="as-type" class="search-input"><option value="tool">Tool</option><option value="machine">Machinery</option><option value="vehicle">Vehicle</option></select></div>
+          <div class="erp-field"><label>Ownership</label><select id="as-ownership" class="search-input"><option value="owned">Company-owned</option><option value="rented">Rented / Hired</option></select></div>
+          <div class="erp-field"><label>Asset Name / Model</label><input id="as-name" class="search-input" required maxlength="120" /></div>
+          <div class="erp-field"><label>Serial / Registration Number</label><input id="as-serial" class="search-input" /></div>
+          <div class="erp-field"><label>Photos (up to 8)</label><input id="as-photo" type="file" accept="image/*" multiple class="search-input" /></div>
+          <div id="as-owned-fields" class="erp-field"><label>Purchase / Supplier Details</label><input id="as-purchase" class="search-input" placeholder="Supplier, purchase date, value" /></div>
+          <div id="as-rental-fields" hidden style="display:none;grid-column:1/-1" class="erp-form-grid">
+            <div class="erp-field"><label>Rental Company / Owner</label><input id="as-renter" class="search-input" /></div>
+            <div class="erp-field"><label>Supplier Contact</label><input id="as-renter-contact" class="search-input" placeholder="Phone / email" /></div>
+            <div class="erp-field"><label>Rental Start</label><input id="as-start" type="date" class="search-input" /></div>
+            <div class="erp-field"><label>Expected Return</label><input id="as-return" type="date" class="search-input" /></div>
+            <div class="erp-field"><label>Rental Rate</label><input id="as-rate" type="number" min="0" step="0.001" class="search-input" /></div>
+            <div class="erp-field"><label>Rate Period</label><select id="as-period" class="search-input"><option>Daily</option><option>Weekly</option><option>Monthly</option></select></div>
+            <div class="erp-field"><label>Security Deposit (OMR)</label><input id="as-deposit" type="number" min="0" step="0.001" class="search-input" /></div>
+            <div class="erp-field"><label>Deposit / Payment Notes</label><input id="as-payment" class="search-input" /></div>
+            <div class="erp-field"><label>Actual Return Date</label><input id="as-actual-return" type="date" class="search-input" /></div>
+          </div>
+          <div class="erp-field"><label>Building / Project</label><select id="as-building" class="search-input"><option value="">Company-wide / Unassigned</option></select></div>
+          <div class="erp-field"><label>Current Project / Location</label><input id="as-location" class="search-input" /></div>
+          <div class="erp-field"><label>Construction Stage</label><select id="as-stage" class="search-input"><option value="">Not assigned</option><option>Stage 1 — Civil</option><option>Stage 2 — Finishing</option></select></div>
+          <div class="erp-field"><label>Assigned Operator / Custodian</label><input id="as-custodian" class="search-input" /></div>
+          <div class="erp-field"><label>Maintenance / Service Notes</label><input id="as-maintenance" class="search-input" /></div>
+          <div class="erp-field"><label>Last Service Date</label><input id="as-service-date" type="date" class="search-input" /></div>
+          <div class="erp-field"><label>Next Service Due</label><input id="as-next-service-date" type="date" class="search-input" /></div>
+          <div class="toolbar" style="grid-column:1/-1"><button class="btn btn-primary" type="submit">Save Asset</button><button class="btn" type="button" id="as-cancel">Cancel</button></div>
+        </form></div>
+        <div id="as-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Google Sheets Live Sync Modal -->
+  <div class="modal-backdrop" id="gsheet-modal" role="dialog" aria-modal="true" aria-labelledby="gsheet-modal-title">
+    <div class="glass-card modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <h2 class="card-heading" id="gsheet-modal-title">Live Google Sheets CSV Sync</h2>
+          <p class="card-sub">File → Share → Publish to web → CSV. Paste one URL or multiple tab URLs (one per line).</p>
+        </div>
+        <button type="button" class="btn" id="gsheet-modal-close-btn" style="min-height:32px;padding:4px 10px;">Close</button>
+      </div>
+      <textarea id="gsheet-modal-url" class="modal-textarea" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv&#10;Optional: add Stage 2, Flat Tracker, or Timeline CSV URLs on new lines"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <label class="gsheet-toggle-lbl">
+          <input type="checkbox" id="gsheet-modal-autosync" checked />
+          <span>Auto-refresh every 30 seconds</span>
+        </label>
+        <span class="gsheet-status-pill mono" id="gsheet-modal-status">Not connected</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="gsheet-modal-disconnect-btn" style="display:none;">Disconnect</button>
+        <button type="button" class="btn btn-primary" id="gsheet-modal-connect-btn">Connect &amp; Sync Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/json-merge.js"></script> <!-- B 4.9.0: safe merge for saves -->
+  <script src="js/storage.js"></script>
+  <script src="js/enterprise-fx.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/backup-safety.js"></script>
+  <script src="js/tooltips.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/boot.js"></script>
+</body>
+</html>

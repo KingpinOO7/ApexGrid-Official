@@ -1,0 +1,14 @@
+ApexGrid v4.5.20 increment scope
+
+Changed files:
+- package.json (release version metadata)
+- VERSION (release version metadata)
+- README.md (release title)
+- CONTINUE_HERE.md (current handover pointer)
+- tests/inventory-ledger.test.js (Issue to Site idempotency/stage/floor regression coverage)
+- CHANGELOG.md
+- WORKLOG.md
+- ApexGrid_v4_5_20_HANDOVER.md
+- ApexGrid_v4_5_20_TEST_REPORT.md
+
+No HTML/CSS, dashboard, navigation, layout or font files changed in this increment.

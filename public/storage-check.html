@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muscat ERP - Stage B check</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#10222b;background:#f2f8f8}
+  .card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 12px #0001;margin-bottom:16px}
+  button{padding:10px 16px;border:0;border-radius:10px;background:#0f8f8a;color:#fff;font-size:15px;cursor:pointer;margin-right:8px}
+  code{background:#eef;padding:2px 6px;border-radius:6px}
+  .ok{color:#0a7a3a}.bad{color:#b42318}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Muscat ERP - storage check</h2>
+  <p>This is a placeholder page. Your real app (<code>indexx.html</code> v02.3.1.0) replaces it in Stage B2.</p>
+  <p>Storage mode: <b id="mode">checking...</b></p>
+  <p>Saved test counter: <b id="count">-</b></p>
+  <button id="inc">Add 1 and save</button>
+  <button id="bk">Make backup now</button>
+  <p id="msg"></p>
+</div>
+<script src="js/storage.js"></script>
+<script>
+(async function () {
+  var msg = document.getElementById('msg');
+  await ErpStore.init();
+  var modeEl = document.getElementById('mode');
+  modeEl.textContent = ErpStore.mode === 'server' ? 'Server (data/ folder) - shared and safe' : 'Browser only (server not reached)';
+  modeEl.className = ErpStore.mode === 'server' ? 'ok' : 'bad';
+  var c = ErpStore.get('selftest', { n: 0 });
+  document.getElementById('count').textContent = c.n;
+  document.getElementById('inc').onclick = async function () {
+    c = { n: (ErpStore.get('selftest', { n: 0 }).n || 0) + 1 };
+    try { await ErpStore.set('selftest', c); document.getElementById('count').textContent = c.n; msg.textContent = 'Saved.'; msg.className = 'ok'; }
+    catch (e) { msg.textContent = e.message; msg.className = 'bad'; }
+  };
+  document.getElementById('bk').onclick = async function () {
+    var r = await ErpStore.createBackup(); msg.textContent = r && r.name ? 'Backup created: ' + r.name : 'Backup needs the server.'; msg.className = r && r.name ? 'ok' : 'bad';
+  };
+})();
+</script>
+</body>
+</html>

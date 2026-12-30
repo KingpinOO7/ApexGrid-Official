@@ -1,0 +1,22 @@
+/* 4.7.0: tab controls move to the LEFT side; the assistant sits in the bottom-right corner.
+   Collapsed = icon rail (same size as before, so the Command Centre layout does not change).
+   Expanded = icons plus names, drawn OVER the page (the page does not shift). Phones (<= 760px) keep the top row. */
+@media (min-width: 761px) {
+  html body > .nav-tabs { right: auto !important; left: 8px !important; z-index: 70; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; transition: width .18s ease, box-shadow .18s ease; }
+  html body > .nav-tabs::-webkit-scrollbar { display: none; }
+  html body > .topbar, html body > header.topbar, html body .app-shell { margin-right: 0 !important; margin-left: 64px !important; }
+  html body[dir=rtl] > .nav-tabs { left: auto !important; right: 8px !important; }
+  html body[dir=rtl] > .topbar, html body[dir=rtl] > header.topbar, html body[dir=rtl] .app-shell { margin-left: 0 !important; margin-right: 64px !important; }
+  html body > .nav-tabs .nav-toggle, html body > .nav-tabs .nav-signout { width: 38px; height: 38px; min-height: 0; flex: 0 0 38px; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; font: inherit; }
+  html body > .nav-tabs .nav-toggle:hover, html body > .nav-tabs .nav-signout:hover { color: var(--text-primary); background: var(--surface-hover); }
+  html body > .nav-tabs .nav-toggle svg, html body > .nav-tabs .nav-signout svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  html body > .nav-tabs .nav-toggle .nl, html body > .nav-tabs .nav-signout .nl { display: none; }
+  html body > .nav-tabs .nav-signout { margin-top: auto; }
+  html body.nav-open > .nav-tabs { width: 224px !important; align-items: stretch !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+  html body.nav-open > .nav-tabs .nav-tab, html body.nav-open > .nav-tabs .nav-toggle, html body.nav-open > .nav-tabs .nav-signout { width: auto !important; display: flex !important; justify-content: flex-start; align-items: center; gap: 12px; padding: 0 11px !important; flex: 0 0 38px !important; }
+  html body.nav-open > .nav-tabs .nl { display: inline !important; white-space: nowrap; font-size: .84rem; font-weight: 600; }
+}
+/* assistant: far bottom-right corner on every screen size */
+html body #apx-fab { left: auto !important; right: 16px !important; bottom: 16px !important; }
+html body #apx-panel { left: auto; right: 16px; bottom: 68px; }
+@media (max-width: 760px) { html body #apx-fab { right: 10px !important; bottom: 10px !important; } html body #apx-panel { left: 8px; right: 8px; bottom: 62px; } }

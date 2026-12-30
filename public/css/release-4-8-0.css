@@ -1,0 +1,92 @@
+/* 4.8.0 - Command Centre redesign, Hybrid Enterprise look (graphite, titanium, champagne gold, navy, electric blue, ice cyan).
+   The three columns stay (project / 3D / intelligence). New: KPI strip, intelligence tabs, Analytics studio, grouped menu, no voice buttons. */
+/* ---- colours: quiet, no neon ---- */
+html.dark {
+  --bg-canvas: #0c0e12; --bg-radial-1: rgba(38, 78, 140, .20); --bg-radial-2: rgba(200, 164, 90, .06); --bg-grid-line: rgba(160, 175, 200, .03);
+  --surface-card: rgba(22, 25, 31, .84); --surface-card-strong: rgba(28, 32, 39, .94); --surface-subtle: rgba(34, 38, 46, .72); --surface-hover: rgba(52, 48, 38, .70); --surface-active: rgba(200, 164, 90, .16);
+  --border-hairline: rgba(200, 164, 90, .20); --border-glow: rgba(214, 180, 108, .45); --shadow-glow: 0 0 22px rgba(200, 164, 90, .10);
+  --text-primary: #eceae4; --text-secondary: #cbc8bf; --text-muted: #8f939c;
+  --accent-primary: #c8a45a; --accent-cyan: #5ad0e6; --accent-teal: #4cc9a0; --accent-blue: #4f8fd9;
+  --status-prog: #4f8fd9; --track-bg: rgba(160, 175, 200, .14); --chart-grid: rgba(160, 175, 200, .13); --chart-tick: #aab0bc; --bar-muted: rgba(200, 164, 90, .28);
+}
+html:not(.dark) {
+  --bg-canvas: #e8eaed; --bg-radial-1: rgba(120, 150, 200, .16); --bg-radial-2: rgba(200, 164, 90, .10);
+  --surface-card: rgba(255, 255, 255, .80); --surface-card-strong: rgba(255, 255, 255, .94); --surface-subtle: rgba(238, 240, 243, .78);
+  --border-hairline: rgba(130, 120, 95, .22); --border-glow: rgba(168, 135, 58, .45);
+  --text-primary: #1c2430; --text-secondary: #3a4656; --text-muted: #6a7587;
+  --accent-primary: #a8873a; --accent-cyan: #2a9db5; --accent-teal: #2f8f78; --accent-blue: #2f6db5; --status-prog: #2f6db5; --chart-tick: #4a5666; --chart-grid: rgba(70, 85, 105, .14);
+}
+/* ---- Command Centre grid: KPI strip on top, three columns, deck below ---- */
+@media (min-width: 761px) {
+  html body #cockpit { grid-template-columns: 270px minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr) 214px; }
+  html body #cockpit > .ck-kpis { grid-column: 1 / -1; grid-row: 1; }
+  html body #cockpit > .ck-left { grid-column: 1; grid-row: 2; }
+  html body #cockpit > .ck-center { grid-column: 2; grid-row: 2; }
+  html body #cockpit > .ck-right { grid-column: 3; grid-row: 2; }
+  html body #cockpit > .ck-deck { grid-column: 1 / -1; grid-row: 3; }
+  html body #cockpit #ck-ongoing { display: none !important; }   /* its content is the "Ongoing" tab of the intelligence panel */
+  html body #cc-intel { flex: 1 1 auto; min-height: 150px; }
+}
+.ck-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.cc-kpi { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 8px 12px 9px; min-height: 0; overflow: hidden; border: 1px solid var(--border-hairline); border-radius: 14px; background: var(--surface-card); box-shadow: var(--shadow-card); }
+.cc-k-l { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+.cc-k-v { font-size: 1.32rem; line-height: 1.15; color: var(--text-primary); white-space: nowrap; }
+.cc-k-s { font-size: .64rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-k-bar { display: block; height: 3px; margin-top: 3px; border-radius: 3px; background: var(--track-bg); } .cc-k-bar u { display: block; height: 100%; border-radius: 3px; background: var(--accent-primary); }
+.cc-kpi.warn .cc-k-v { color: var(--status-warn); } .cc-kpi.bad .cc-k-v { color: var(--status-danger); }
+.cc-kpi.warn .cc-k-bar u { background: var(--status-warn); } .cc-kpi.bad .cc-k-bar u { background: var(--status-danger); }
+#cc-intel { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+#cc-intel .cc-body { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1; }
+.cc-tabs { display: flex; gap: 4px; flex-wrap: wrap; } .cc-tabs .vp-btn { padding: 2px 8px; font-size: .64rem; } .cc-tabs small { opacity: .75; }
+.cc-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 5px; scrollbar-width: thin; }
+.cc-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: .7rem; }
+.cc-row i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cyan); } .cc-row.high i { background: var(--status-danger); } .cc-row.med i { background: var(--status-warn); }
+.cc-row b { display: block; color: var(--text-primary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cc-row span { display: block; color: var(--text-muted); font-size: .62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-bar { display: block; width: 46px; height: 4px; border-radius: 4px; background: var(--track-bg); } .cc-bar u { display: block; height: 100%; border-radius: 4px; background: var(--accent-primary); }
+/* ---- Analytics studio (bottom deck) ---- */
+.ck-deck[data-show="analytics"] .ck-page[data-page="analytics"] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 4px; min-height: 0; }
+.cs-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; font-size: .62rem; color: var(--text-muted); } .cs-bar label { display: flex; flex-direction: column; gap: 2px; } .cs-bar .select-input, .cs-bar .search-input { padding: 2px 6px; font-size: .68rem; min-height: 0; } .cs-sp { flex: 1; }
+.cs-chart { min-height: 0; overflow: hidden; } .cs-chart .cl-svg { width: 100%; height: 100%; } .cl-hit { cursor: pointer; } .cl-hit:hover { opacity: .82; } .cs-note { font-size: .64rem; }
+/* ---- menu groups ---- */
+@media (min-width: 761px) {
+  html body > .nav-tabs { display: flex; flex-direction: column; }
+  html body > .nav-tabs .nav-toggle { order: 0; }
+  html body > .nav-tabs .nav-group { height: 1px; margin: 3px 8px; background: var(--border-hairline); flex: 0 0 auto; } html body > .nav-tabs .nav-group span { display: none; }
+  html body.nav-open > .nav-tabs .nav-group { height: auto; margin: 7px 11px 1px; background: none; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); } html body.nav-open > .nav-tabs .nav-group span { display: inline; }
+  .nav-group.g10 { order: 10 } .nav-tab[data-tab=dashboard] { order: 11 }
+  .nav-group.g20 { order: 20 } .nav-tab[data-tab=floors] { order: 21 } .nav-tab[data-tab=stages] { order: 22 } .nav-tab[data-tab=timeline] { order: 23 } .nav-tab[data-tab=tasks] { order: 24 }
+  .nav-group.g30 { order: 30 } .nav-tab[data-tab=site] { order: 31 } .nav-tab[data-tab=workforce] { order: 32 } .nav-tab[data-tab=assets] { order: 33 }
+  .nav-group.g40 { order: 40 } .nav-tab[data-tab=accounts] { order: 41 }
+  .nav-group.g50 { order: 50 } .nav-tab[data-tab=datasheet] { order: 51 } .nav-tab[data-tab=manager] { order: 52 } .nav-tab[data-tab=buildings] { order: 53 }
+  .nav-group.g60 { order: 60 } .nav-tab[data-tab=users] { order: 61 } .nav-tab[data-tab=setup] { order: 62 }
+  html body > .nav-tabs .nav-signout { order: 99; }
+}
+@media (max-width: 760px) { html body > .nav-tabs .nav-group { display: none; } .ck-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); order: -1; } #cc-intel { order: 4; min-height: 220px; } .cc-k-v { font-size: 1.15rem; } }
+/* ---- text assistant only: no voice controls ---- */
+#apx-mic, #apx-speak, #apx-lang { display: none !important; }
+
+/* right column: three stacked panels that always fit */
+@media (min-width: 761px) {
+  html body #cockpit .ck-right { gap: 6px; }
+  html body #cockpit .ck-right > #cc-intel { flex: 1 1 0; min-height: 120px; }
+  html body #cockpit .ck-right > #ck-phases { flex: 0 0 auto; max-height: 128px; overflow: hidden; }
+  html body #cockpit .ck-right > #ck-workforce { flex: 0 0 auto; max-height: 132px; overflow: hidden; }
+  html body #cockpit #ck-workforce .ck-body { overflow: hidden; }
+  html body #cockpit #ck-workforce li:nth-child(n+4) { display: none; }
+}
+/* phones: the header already has Sign out and the tab row needs no Menu button; wide tables scroll sideways instead of squashing */
+@media (max-width: 760px) {
+  html body > .nav-tabs .nav-toggle, html body > .nav-tabs .nav-signout { display: none !important; }
+  html body .app-shell table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html body .app-shell table th, html body .app-shell table td { white-space: nowrap; }
+}
+/* 4.8.1: the assistant panel stays dark in light mode, so its title and replies need light text */
+html:not(.dark) #apx-panel .apx-a, html:not(.dark) #apx-panel .apx-a *, html:not(.dark) #apx-panel > div:first-child, html:not(.dark) #apx-panel > div:first-child > *:not(button) { color: #eceae4 !important; }
+html:not(.dark) #apx-panel .apx-u, html:not(.dark) #apx-panel .apx-u * { color: #ffffff !important; }
+/* 4.11.0: Excel import preview */
+#imp-preview { position: fixed; inset: 0; z-index: 99998; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0,0,0,.6); }
+#imp-preview .imp-card { width: 100%; max-width: 780px; max-height: 90vh; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; border: 1px solid var(--border-glow); background: var(--surface-card-strong); color: var(--text-primary); font-size: .82rem; }
+#imp-preview .imp-list { overflow: auto; min-height: 0; } #imp-preview section { border-top: 1px solid var(--border-hairline); padding: 6px 0; }
+#imp-preview .imp-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+#imp-preview .imp-cols label { display: flex; flex-direction: column; gap: 2px; color: var(--text-muted); } #imp-preview select { padding: 3px; color: var(--text-primary); background: var(--surface-subtle); }
+#imp-preview .imp-warn, #imp-preview .imp-dup { color: var(--status-warn); } #imp-preview .imp-actions { display: flex; justify-content: flex-end; gap: 8px; }
